@@ -1,0 +1,896 @@
+/* Storybook materials. Keep controls as native buttons with live labels. */
+:root {
+  --ink: #42230f;
+  --forest: #234419;
+  --cream: #fff7dc;
+  --top: max(env(safe-area-inset-top), 3vmin, 12px);
+  --side: max(3vmin, 12px, env(safe-area-inset-left), env(safe-area-inset-right));
+  --floor: max(4vmin, env(safe-area-inset-bottom), 12px);
+  --coinSize: clamp(46px, 7.5vmin, 70px);
+  --thumb: clamp(62px, 19vmin, 118px);
+  --pad: clamp(92px, 28vmin, 163px);
+  --lift: drop-shadow(0 3px 2px #43230759);
+}
+body,
+h1,
+h2,
+#title h1 {
+  font-family: Forest, Georgia, serif;
+  font-variation-settings:
+    'SOFT' 92,
+    'WONK' 1,
+    'opsz' 14;
+  letter-spacing: 0;
+  font-weight: 720;
+}
+h1,
+h2,
+button {
+  font-weight: 840;
+}
+button,
+#speech,
+#task,
+#help {
+  border: 0;
+  box-shadow: none;
+  border-radius: 0;
+  background: none;
+  color: var(--ink);
+  line-height: 1.2;
+}
+button:not(.pipe),
+#task,
+#speech,
+#help {
+  filter: var(--lift);
+}
+button {
+  min-height: 42px;
+  transition:
+    filter 0.13s,
+    scale 0.13s;
+  touch-action: manipulation;
+}
+button:not(.pipe):not(#atlas button):hover {
+  filter: var(--lift) brightness(1.075);
+}
+button:not(.pipe):not(#atlas button):active {
+  scale: 0.96;
+  transform: none;
+}
+button:focus-visible {
+  outline: 3px solid #fffbc0;
+  outline-offset: 2px;
+  border-radius: 16px;
+}
+.paint {
+  display: inline-block;
+  width: 1.53em;
+  height: 1.53em;
+  vertical-align: middle;
+  margin: -0.13em 0.05em -0.08em 0;
+  pointer-events: none;
+}
+.paint.book,
+.paint.map,
+.paint.flower {
+  width: 1.88em;
+}
+.paint.check,
+.paint.lock {
+  height: 1.24em;
+  width: 1.24em;
+}
+.paint.red,
+.paint.yellow,
+.paint.blue {
+  width: 1.98em;
+  height: 1.87em;
+}
+#title {
+  background: linear-gradient(#103322a8, transparent 46%, transparent 60%, #1c361983);
+  padding-top: var(--top);
+  justify-content: start;
+}
+.wordmark {
+  background: var(--logo);
+  width: min(58vw, 47vh, 520px);
+  aspect-ratio: 519/254;
+  filter: drop-shadow(0 4px 4px #20260055);
+}
+#title h1 {
+  font-size: clamp(17px, 3.25vmin, 34px);
+  line-height: 1.12;
+  text-shadow:
+    0 2px 4px #1e2c07,
+    0 0 0.6em #183b16;
+  color: var(--cream);
+  margin: 0.08em 0 0;
+}
+#title button,
+#skip,
+#chart,
+#leave,
+#steer button,
+#title #visit,
+#title #islandVisit,
+#title #browse {
+  color: var(--cream);
+  background: var(--bark);
+  border: none;
+  box-shadow: none;
+  border-radius: 0;
+  font-size: clamp(14px, 2.1vmin, 22px);
+  padding: 0.8em 1.42em;
+  white-space: nowrap;
+}
+#title #start {
+  background: var(--wood);
+  color: var(--ink);
+  font-size: clamp(18px, 3.35vmin, 35px);
+  padding: 1.03em 1.35em 0.69em 2em;
+  bottom: max(var(--floor), 9%);
+  min-width: 10em;
+}
+#start:enabled:after {
+  content: ' ➜';
+  font-family: system-ui;
+  font-size: 0.91em;
+}
+#title #islandVisit {
+  left: var(--side);
+  bottom: 10%;
+}
+#title #browse {
+  top: var(--top);
+  left: var(--side);
+}
+#title #visit {
+  top: var(--top);
+  right: var(--side);
+}
+#title button:not(#start):not(#browse):not(#visit):not(#islandVisit) {
+  bottom: 10%;
+  right: var(--side);
+  margin: 0 !important;
+  font-size: clamp(14px, 2vmin, 20px) !important;
+}
+#title #browse:before,
+#title #islandVisit:before,
+#title #visit:before,
+#chart:before,
+#red:before,
+#white:before,
+#readAnimal:before,
+#animalTitle:before {
+  display: inline-block;
+  content: '';
+  width: 2.2em;
+  height: 1.75em;
+  vertical-align: middle;
+  margin: -0.35em 0.35em -0.24em -0.5em;
+  background: var(--book);
+}
+#title #islandVisit:before,
+#chart:before {
+  background: var(--map);
+}
+#title #visit:before {
+  background: var(--face14);
+  width: 1.9em;
+  height: 1.9em;
+}
+#title #tips {
+  font-size: clamp(13px, 1.9vmin, 19px);
+  bottom: 2%;
+  text-shadow: 0 1px 4px #152c0d;
+}
+#title #start:disabled {
+  font-size: clamp(15px, 2.6vmin, 23px);
+}
+#mute,
+#skip,
+#chart,
+#pipes #leave,
+#steer #dropOut {
+  top: var(--top);
+  right: var(--side);
+  min-height: var(--coinSize);
+}
+#mute {
+  left: var(--side);
+  right: auto;
+  width: var(--coinSize);
+  height: var(--coinSize);
+  background: var(--sound);
+  border-radius: 50%;
+  padding: 0;
+}
+#mute[aria-pressed='true']:after {
+  content: '';
+  display: block;
+  height: 9%;
+  width: 86%;
+  background: #923329;
+  transform: rotate(-40deg);
+  margin: auto;
+  border: 2px solid #ffe390;
+  border-radius: 10px;
+}
+#chart {
+  font-size: clamp(14px, 2.4vmin, 21px);
+  padding: 0.56em 1em;
+}
+#chart:before {
+  width: 2.4em;
+  height: 1.9em;
+}
+#task {
+  color: var(--forest);
+  font-size: clamp(15px, 2.65vmin, 26px);
+  background: var(--scroll);
+  top: var(--top);
+  max-width: calc(100% - 2 * (var(--side) + 8em));
+  min-height: var(--coinSize);
+  padding: 0.6em 1.55em;
+  align-content: center;
+  text-wrap: balance;
+  pointer-events: none;
+}
+#speech {
+  background: var(--speechPaper);
+  bottom: max(var(--floor), 3.7%);
+  color: var(--ink);
+  text-align: left;
+  max-width: min(93%, 38em);
+  min-width: min(19em, 90%);
+  padding: 2.15em 1.8em 0.96em 6.2em;
+  font-size: clamp(16px, 2.95vmin, 30px);
+  min-height: 6em;
+  align-content: center;
+  line-height: 1.24;
+}
+#speech b,
+.animalName,
+#help {
+  color: var(--cream);
+  background: var(--banner);
+  padding: 0.54em 1.6em;
+  line-height: 1.17;
+  text-align: center;
+  letter-spacing: 0;
+}
+#speech b {
+  position: absolute;
+  left: 5.7em;
+  top: 0.21em;
+  font-size: 0.92em;
+}
+#speech > .paint {
+  position: absolute;
+  width: 5.25em;
+  height: 5.25em;
+  left: 0.25em;
+  top: 53%;
+  margin: 0;
+  transform: translateY(-50%);
+  border-radius: 50%;
+}
+#help {
+  bottom: var(--floor);
+  font-size: clamp(14px, 2.1vmin, 22px);
+  max-width: 88%;
+  padding: 0.68em 2em;
+  pointer-events: none;
+  text-shadow: 0 1px 3px #182e0d;
+  text-wrap: balance;
+}
+#meet {
+  top: calc(var(--top) + var(--coinSize) + 9px);
+  left: var(--side);
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: clamp(13px, 2.1vmin, 20px);
+  display: grid;
+  justify-items: center;
+  max-width: 9em;
+}
+#meet .paint:first-child {
+  width: 4.75em;
+  height: 4.75em;
+  border-radius: 50%;
+  margin: 0;
+}
+#meet .pink {
+  position: absolute;
+  top: 0;
+  right: 5%;
+  width: 1.8em;
+  height: 1.8em;
+}
+.animalName {
+  margin-top: -0.93em;
+  padding: 0.32em 1.08em;
+  min-width: 4.2em;
+  position: relative;
+}
+#meet small {
+  margin-left: 0.3em;
+}
+#stick,
+#jump,
+#peck {
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+  bottom: var(--floor);
+  width: var(--thumb);
+  height: var(--thumb);
+  filter: var(--lift);
+  touch-action: none;
+}
+#stick {
+  background: var(--stick);
+  width: var(--pad);
+  height: var(--pad);
+  opacity: 0.79;
+  left: var(--side);
+}
+#knob {
+  background: var(--knob);
+  width: 41%;
+  height: 41%;
+}
+#jump,
+#peck {
+  font-size: calc(var(--thumb) * 0.216);
+  font-weight: 900;
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  color: #44210b;
+  text-shadow:
+    0 1px 1px #fff5ca,
+    0 0 5px #fff5ca,
+    0 0 8px #ffefac;
+  padding-bottom: 0.48em;
+}
+#jump {
+  background: var(--hop);
+  right: var(--side);
+  bottom: calc(var(--floor) + 0.36 * var(--thumb));
+}
+#peck {
+  background: var(--peck);
+  right: calc(var(--side) + 1.13 * var(--thumb));
+}
+#target {
+  color: #ffcf36;
+}
+#friends,
+#choice,
+#finish,
+#diveChoice,
+#storybook {
+  color: var(--ink);
+  border: 3px solid #e6b470;
+  outline: 2px solid #7e461b;
+  border-radius: 1.5em 1.05em 1.42em 1.17em / 1.02em 1.46em 1.08em 1.38em;
+  background: radial-gradient(ellipse, #fffbee 10%, #fff3d4 75%, #f6d38f);
+  box-shadow:
+    inset 0 0 0 3px #fff5d3,
+    inset 0 0 1em #d49b4766,
+    0 6px 0 #783d16,
+    0 14px 28px #2b1b1155;
+}
+#storybook h2,
+#friends h2,
+#choice h2,
+#diveChoice h2,
+#finish h2 {
+  color: var(--forest);
+  font-weight: 880;
+}
+#storyOptions button,
+#friends button,
+#friends #answers button,
+#finish button,
+#choice button,
+#diveChoice button,
+#steer button,
+#steer #dropOut {
+  background: var(--bark);
+  color: var(--cream);
+  border-radius: 0;
+  padding: 0.88em 1.35em;
+  box-shadow: none;
+  min-height: 43px;
+  font-size: clamp(14px, 2.22vmin, 23px);
+}
+#storyOptions button.sel,
+#friends #answers button.sel,
+#choice button.sel,
+#diveChoice button.sel,
+#finish .sel,
+#steer button:not(#dropOut) {
+  background: var(--wood);
+  color: var(--ink);
+  padding: 1.03em 1.21em 0.69em 1.68em;
+  box-shadow: none;
+}
+#storyOptions button:disabled {
+  background: var(--bark);
+  filter: grayscale(0.7);
+  color: #fff3df;
+}
+#red:before {
+  background: var(--flower);
+}
+#white:before {
+  background: var(--daisy);
+  width: 1.8em;
+}
+#friends #readAnimal {
+  padding: 0;
+  width: 44px;
+  background: var(--coin);
+}
+#readAnimal:before {
+  background: var(--speaker);
+  width: 1.7em;
+  margin: 0;
+}
+#bookBack {
+  background: var(--coin);
+  font: 900 22px/1 system-ui;
+  color: #552908;
+  padding: 0;
+  width: 42px;
+  height: 42px;
+  min-height: 0;
+  right: 0.33em;
+  top: 0.34em;
+  z-index: 1;
+}
+#storybook {
+  max-height: 91dvh;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+  padding: 1.25em 1.46em;
+}
+#storybook .paint,
+#friends .paint {
+  margin-right: 0.12em;
+}
+#storybook.book,
+#storybook.atlas,
+#friends {
+  background:
+    linear-gradient(90deg, transparent 48%, #80501b13 49.8%, #fffbed83 50%, transparent 52%),
+    radial-gradient(ellipse, #fff9e7 15%, #ffedc8 78%, #e1b570);
+  border-color: #d49b52;
+}
+#storybook.atlas {
+  width: min(96vw, 68em);
+  grid-template-columns: minmax(0, 1.38fr) minmax(0, 1fr);
+}
+#storybook.atlas #storyOptions button {
+  font-size: clamp(13px, 1.85vmin, 20px);
+  min-height: 44px;
+  padding: 0.85em 1em;
+  border-radius: 0;
+}
+#storybook.atlas #storyOptions button.sel {
+  padding: 1em 0.8em 0.7em 1.3em;
+}
+#storybook.atlas #storyOptions button:last-child {
+  grid-column: 1/-1;
+  justify-self: center;
+}
+#atlas button {
+  min-height: 0;
+  padding: 0;
+  transform: none;
+  filter: none;
+}
+#atlas img {
+  box-shadow: 0 1px 5px #82461788;
+}
+#friends header span,
+#kind {
+  letter-spacing: 0.07em;
+}
+#friends #animalTitle > .paint {
+  width: 1.7em;
+  height: 1.7em;
+  letter-spacing: 0;
+}
+#friends #turntable {
+  min-height: 120px;
+}
+#friends button {
+  font-size: clamp(13px, 2vmin, 21px);
+}
+#friends[open] footer {
+  touch-action: pan-y;
+}
+#friends[open] footer * {
+  touch-action: pan-y;
+}
+#friends[open] footer,
+#storybook:not([hidden]) #storyOptions {
+  animation: turnPage 0.24s ease-out;
+}
+@keyframes turnPage {
+  from {
+    opacity: 0.45;
+    transform: scaleX(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+@media (max-width: 820px), (max-height: 540px) {
+  #title #browse {
+    background: none;
+    padding: 0;
+    min-width: 55px;
+  }
+  #title #browse span,
+  #title #tips {
+    display: none;
+  }
+  #title #browse:before {
+    margin: 0;
+    width: 3.9em;
+    height: 2.65em;
+  }
+  #title #visit {
+    font-size: 13px;
+  }
+  #title #start {
+    bottom: var(--floor);
+  }
+  #task {
+    max-width: calc(100% - 2 * (var(--side) + 7em));
+    padding: 0.55em 1.23em;
+  }
+  #storyOptions {
+    gap: 0.42em;
+  }
+  #friends #answers button {
+    min-width: 0;
+    flex: 1;
+  }
+  #friends button,
+  #friends #answers button {
+    font-size: 13px;
+    padding: 0.77em 1.12em;
+  }
+  #friends header {
+    margin: 7px 4% 0;
+  }
+  #bookBack {
+    width: 36px;
+    height: 36px;
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  #title {
+    padding-top: calc(var(--top) + 8vh);
+  }
+  .wordmark {
+    width: min(68vw, 37vh);
+  }
+  #title #start {
+    bottom: calc(var(--floor) + 9vh);
+  }
+  #title #islandVisit {
+    bottom: var(--floor);
+    transform: none;
+    left: auto;
+  }
+  #title button:not(#start):not(#browse):not(#visit):not(#islandVisit) {
+    bottom: calc(var(--floor) + 9vh + 5em);
+    right: var(--side);
+  }
+  #task {
+    max-width: calc(100% - 2 * (var(--side) + 4.8em));
+    font-size: clamp(13px, 3.6vw, 22px);
+    padding: 0.67em 1.21em;
+  }
+  #chart {
+    padding: 2.16em 0 0.13em;
+    background: none;
+    min-height: 48px;
+    top: var(--top);
+    font-size: 14px;
+    min-width: 4em;
+  }
+  #chart:after {
+    position: absolute;
+    content: '';
+    inset: 57% -5% -4%;
+    background: var(--banner);
+    z-index: -1;
+  }
+  #chart:before {
+    position: absolute;
+    top: -2px;
+    left: 11%;
+    margin: 0;
+    width: 78%;
+    height: 2.35em;
+  }
+  #meet {
+    top: calc(var(--top) + var(--coinSize) + 14px);
+  }
+  #touch:not([hidden]) ~ #choice {
+    bottom: 3%;
+  }
+  body:has(#touch:not([hidden])) #help {
+    bottom: calc(var(--floor) + var(--pad) + 12px);
+    max-width: 94%;
+  }
+  #speech {
+    font-size: clamp(15px, 4vw, 24px);
+    padding: 2.48em 1.05em 1em 5em;
+  }
+  #speech > .paint {
+    width: 4.35em;
+    height: 4.35em;
+  }
+  #speech b {
+    left: 4.35em;
+    top: 0.3em;
+  }
+  #storybook.atlas {
+    padding: 1.2em 0.72em;
+  }
+  #storybook.atlas #storyOptions {
+    gap: 5px;
+  }
+  #storybook.atlas #storyOptions button {
+    font-size: 13px;
+    padding: 0.59em 0.86em;
+  }
+  #storyOptions button {
+    padding: 0.81em 1.13em;
+  }
+}
+@media (orientation: landscape) {
+  body:has(#touch:not([hidden])) #help {
+    bottom: var(--floor);
+    max-width: calc(100% - 2 * (var(--side) + 2.25 * var(--thumb)));
+    padding: 0.54em 1.5em;
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .wordmark {
+    width: 36vh;
+  }
+  #title h1 {
+    font-size: clamp(14px, 3.85vmin, 18px);
+  }
+  #title #start {
+    font-size: 17px;
+  }
+  #title #visit,
+  #title #islandVisit,
+  #title button:not(#start):not(#browse):not(#visit):not(#islandVisit) {
+    font-size: 12px !important;
+    bottom: var(--floor);
+    padding: 0.8em 1.12em;
+  }
+  #title #visit {
+    bottom: auto;
+  }
+  #meet .paint:first-child {
+    height: 4em;
+    width: 4em;
+  }
+  #speech {
+    padding: 1.86em 1.75em 0.72em 5em;
+    min-height: 5em;
+    font-size: 15px;
+  }
+  #speech > .paint {
+    width: 4.28em;
+    height: 4.28em;
+  }
+  #speech b {
+    left: 4.7em;
+    top: 0;
+  }
+  #storybook.atlas {
+    padding: 0.55em 1em 0.8em;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  }
+  #storybook.atlas #storyOptions {
+    gap: 4px;
+  }
+  #storybook.atlas #storyOptions button {
+    min-height: 38px;
+    padding: 0.45em 0.9em;
+    font-size: 12px;
+  }
+  #storybook.atlas #storyOptions button.sel {
+    padding: 0.7em 0.66em 0.43em 1.15em;
+  }
+  #storybook.atlas #atlas {
+    max-width: 78vh;
+  }
+  #storybook #storyLine {
+    font-size: 14px;
+  }
+  #friends footer nav {
+    margin-top: 0.25em;
+  }
+  #friends footer button {
+    min-height: 37px;
+  }
+}
+/* Reserve space for the destination stamp so it never wraps alone. */
+#storybook.atlas #storyOptions button:not(:last-child) {
+  position: relative;
+  padding-left: 2.1em;
+  padding-right: 1.62em;
+  text-wrap: balance;
+}
+#storybook.atlas #storyOptions .paint:first-child {
+  position: absolute;
+  top: 50%;
+  left: 0.56em;
+  transform: translateY(-50%);
+  margin: 0;
+}
+#storybook.atlas #storyOptions button.sel .paint:first-child {
+  left: 0.73em;
+}
+#storybook.atlas #storyOptions button .paint:is(.check, .lock) {
+  position: absolute;
+  right: 0.56em;
+  top: 50%;
+  transform: translateY(-50%);
+  margin: 0;
+}
+#storybook.atlas #storyOptions button .paint.check {
+  filter: drop-shadow(0 0 2px #fff7c1);
+}
+#storybook.atlas #storyOptions button {
+  line-height: 1.12;
+}
+#storyOptions button,
+#friends button,
+#choice button,
+#diveChoice button {
+  overflow-wrap: anywhere;
+}
+#friends[open] footer {
+  align-self: center;
+}
+#storybook:not([hidden]) ~ #mute {
+  visibility: hidden;
+}
+#speech {
+  font-weight: 750;
+}
+#friends p,
+#storyLine {
+  font-weight: 680;
+  font-size: clamp(15px, 2.25vmin, 23px);
+}
+#animalTitle .pink {
+  display: none;
+}
+#animalTitle:has(.pink):before {
+  background: var(--pink);
+  width: 1.7em;
+}
+@media (max-width: 660px) and (orientation: landscape) {
+  #title #islandVisit,
+  #title #visit {
+    font-size: 11px !important;
+    padding: 0.6em 0.9em;
+  }
+  #title #islandVisit:before,
+  #title #visit:before {
+    display: none;
+  }
+  #title #start {
+    font-size: 15px;
+    min-width: 0;
+  }
+  #title button:not(#start):not(#browse):not(#visit):not(#islandVisit) {
+    padding: 0.65em 1em;
+  }
+  #title h1 {
+    font-size: 14px;
+  }
+  #storybook.atlas {
+    grid-template-columns: minmax(0, 0.84fr) minmax(0, 1.3fr);
+    padding: 0.7em;
+  }
+  #storybook.atlas #storyOptions button {
+    min-height: 37px;
+  }
+  #storyOptions button {
+    font-size: 13px;
+  }
+  #task {
+    max-width: 54%;
+    font-size: 14px;
+  }
+}
+@media (max-width: 370px) and (orientation: portrait) {
+  #title #start {
+    bottom: calc(var(--floor) + 11vh);
+  }
+  #title button:not(#start):not(#browse):not(#visit):not(#islandVisit) {
+    bottom: calc(var(--floor) + 11vh + 4.9em);
+  }
+  #task {
+    max-width: 58%;
+    font-size: 13px;
+  }
+  #chart {
+    min-width: 3.6em;
+  }
+  #storybook.atlas #storyOptions button {
+    font-size: 12px;
+  }
+  #friends header span {
+    letter-spacing: 0;
+  }
+  #friends nav {
+    gap: 0.2em;
+  }
+  #friends button {
+    padding: 0.74em 1em;
+  }
+}
+
+#steer #goLeft,
+#steer #goRight {
+  background: var(--coin);
+  font: 900 clamp(26px, 5vmin, 44px)/1 system-ui;
+  width: clamp(56px, 12vmin, 92px);
+  aspect-ratio: 1;
+  padding: 0;
+  color: var(--ink);
+}
+@media (max-height: 400px) and (orientation: landscape) {
+  #friends[open] footer {
+    padding: 3px 4% 6px;
+  }
+  #friends #pageLine {
+    margin: 0.22em auto 0.42em;
+    font-size: 14px;
+  }
+  #friends #animalHint {
+    margin: 0.27em auto;
+  }
+  #friends footer h2 {
+    font-size: 21px;
+  }
+  #friends header {
+    margin: 4px 4% 0;
+  }
+  #friends nav {
+    margin-top: 0.28em;
+  }
+  #friends #answers button,
+  #friends #answers button.sel {
+    min-height: 39px;
+    padding: 0.65em 1em;
+  }
+}

@@ -1,3 +1,4 @@
+import { dialogue, lettering, icon } from './storybook/labels.js';
 import { animals, companion } from './wildlife.js';
 import { islandReady, bridgeHeight } from './islandView.js';
 import { adventure } from './adventure.js';
@@ -517,7 +518,7 @@ function say(i) {
     playing.connect(master);
     playing.start();
   }
-  $('speech').innerHTML = '<b>' + row.Character + '</b>' + row['Spoken line'];
+  dialogue($('speech'), row);
   show('speech', true);
 }
 function dialog(order, fn, delay = 0.15) {
@@ -540,7 +541,7 @@ $('skip').onclick = skip;
 $('mute').onclick = () => {
   muted = !muted;
   master.gain.value = muted ? 0 : 0.77;
-  $('mute').textContent = muted ? '×' : '♫';
+  $('mute').setAttribute('aria-pressed', String(muted));
 };
 const patterns = [
     [0, 2],
@@ -1061,11 +1062,15 @@ function invite() {
   const label = (got ? '🌸  ' : '🔎  ') + animals[id].name;
   if (el.dataset.label === label + key) return;
   el.dataset.label = label + key;
-  el.textContent = label;
+  const name = document.createElement('span');
+  name.className = 'animalName';
+  name.textContent = animals[id].name;
+  el.replaceChildren(icon('face' + id), name);
+  if (got) el.append(icon('pink'));
   if (key) {
     const shortcut = document.createElement('small');
     shortcut.textContent = key;
-    el.append(shortcut);
+    name.append(shortcut);
   }
   el.setAttribute('aria-label', 'Meet ' + animals[id].name);
 }
@@ -1629,7 +1634,7 @@ function guide() {
     show('help', !island.blocked || !!extra);
     show('touch', touch && !island.blocked && !f.board);
   }
-  if ($('task').textContent !== label) $('task').textContent = label;
+  lettering($('task'), label);
   const flag =
     (step !== 16 || (island.enabled && island.focus && !island.blocked)) &&
     !f.board &&
@@ -1658,7 +1663,7 @@ function guide() {
   if (hiddenFound === false && distance(-10, 3) < 1.35)
     tip = touch ? 'Peck the wildflower' : 'E  ·  Peek inside the flower';
   if (extra) tip = extra[1];
-  $('help').textContent = until > now ? msg : tip;
+  lettering($('help'), until > now ? msg : tip);
 }
 function drizzle() {
   const pts = [];

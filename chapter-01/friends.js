@@ -1,3 +1,4 @@
+import { lettering } from './storybook/labels.js';
 import * as T from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { expression } from './expression.js';
@@ -84,7 +85,7 @@ function stopVoice() {
   speaking = null;
 }
 function refreshVoice() {
-  $('readAnimal').hidden = !localVoice() || $('mute').textContent === '×';
+  $('readAnimal').hidden = !localVoice() || $('mute').getAttribute('aria-pressed') === 'true';
 }
 window.speechSynthesis?.addEventListener('voiceschanged', refreshVoice);
 $('readAnimal').onclick = () => {
@@ -110,9 +111,10 @@ function selectChoice(i) {
   answers.forEach((b, k) => b.classList.toggle('sel', k === i));
 }
 function counter() {
-  $('animalTitle').textContent = visit
-    ? '🌸  ' + visit.stamps.length + ' / ' + animals.length + ' flowers'
-    : 'Island friends';
+  lettering(
+    $('animalTitle'),
+    visit ? '🌸  ' + visit.stamps.length + ' / ' + animals.length + ' flowers' : 'Island friends',
+  );
 }
 function answer(i) {
   if (solved) return;
@@ -174,6 +176,15 @@ async function turn(i) {
   if (visit?.stamps.includes(index)) reveal(false);
   else question();
   $('number').textContent = index + 1 + ' / ' + cast.length;
+  const footer = $('friends').querySelector('footer');
+  if (book.open && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+    footer.animate(
+      [
+        { transform: 'scaleX(0.94) skewY(-0.5deg)', opacity: 0.6 },
+        { transform: 'none', opacity: 1 },
+      ],
+      { duration: 230, easing: 'ease-out' },
+    );
   $('friends').dataset.page = index;
   $('friends').dataset.ready = 'false';
   stage.setAttribute('aria-label', name + ' in 3D. Drag to turn.');

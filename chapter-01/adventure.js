@@ -1,3 +1,4 @@
+import { lettering } from './storybook/labels.js';
 import { animals } from './wildlife.js';
 import { meetAnimal } from './friends.js';
 import { pipesX, lights, clues, mangoX, stops, trailX, trailZ, raftY, laneX } from './placement.js';
@@ -124,15 +125,15 @@ export function adventure(api) {
     back = cancel;
     panel.hidden = false;
     panel.className = type;
-    heading.textContent = title;
-    line.textContent = text;
+    lettering(heading, title);
+    lettering(line, text);
     $('atlas').hidden = type !== 'atlas';
     $('bookBack').hidden = !back;
     $('chart').hidden = true;
     choices.replaceChildren(
       ...list.map(([caption, fn, disabled], i) => {
         const b = document.createElement('button');
-        b.textContent = caption;
+        lettering(b, caption);
         b.disabled = !!disabled;
         b.onclick = () => pick(i);
         return b;

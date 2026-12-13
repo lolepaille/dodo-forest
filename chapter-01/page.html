@@ -729,25 +729,16 @@
         font-size: 7.9vmin;
       }
     }
+    /*STORYBOOK*/
   </style>
   <canvas id="world"></canvas>
   <div id="shade"></div>
   <div id="title">
     <button id="browse" aria-label="Island friends">
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.8"
-        stroke-linejoin="round"
-        aria-hidden="true"
-      >
-        <path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14" /></svg
-      ><span>Island friends</span>
+      <span>Island friends</span>
     </button>
-    <small>Dodo Forest &nbsp; / &nbsp; Seven chapters</small>
-    <h1>The Secret of the<br />Singing Tree</h1>
-    <div id="gap"></div>
+    <div class="wordmark" role="img" aria-label="Dodo Forest"></div>
+    <h1>The Secret of the Singing Tree</h1>
     <button id="start" disabled>Growing the forest…</button>
     <button id="islandVisit" disabled>Explore the island</button>
     <button id="visit" disabled>Visit Whispering Falls</button>
@@ -766,14 +757,14 @@
   </div>
   <div hidden id="help"></div>
   <button hidden id="skip">Skip ›</button>
-  <div hidden id="speech"></div>
+  <div hidden id="speech" aria-live="polite"></div>
   <div hidden id="touch">
     <div id="stick"><div id="knob"></div></div>
     <button id="jump">Hop</button><button id="peck">Peck</button>
   </div>
   <div hidden id="choice">
     <h2>Pick a flower for home</h2>
-    <button id="red">🌺 Hibiscus</button><button id="white">🌼 Daisy</button>
+    <button id="red">Hibiscus</button><button id="white">Daisy</button>
   </div>
   <div hidden id="finish">
     <h2>The tree has a heartbeat!</h2>
@@ -783,7 +774,7 @@
     <button id="explore" class="sel">Explore the island</button><button id="endBrowse">Island friends</button
     ><button id="restart">Start over</button>
   </div>
-  <button hidden id="chart" aria-label="Island map">🗺 Map</button>
+  <button hidden id="chart" aria-label="Island map">Map</button>
   <div id="steer" hidden>
     <button id="goLeft" aria-label="Steer left">←</button
     ><button id="goRight" aria-label="Steer right">→</button><button id="dropOut">Back</button>
@@ -797,12 +788,12 @@
     </div>
     <div id="storyOptions"></div>
   </section>
-  <button id="mute" aria-label="Toggle sound" hidden>♫</button>
+  <button id="mute" aria-label="Mute sound" aria-pressed="false" hidden></button>
   <button id="meet" hidden aria-keyshortcuts="F"></button>
   <dialog id="friends" aria-labelledby="pageName">
     <header>
       <span id="animalTitle">Island friends</span
-      ><button id="readAnimal" hidden aria-label="Read aloud" title="Read aloud">🔊</button
+      ><button id="readAnimal" hidden aria-label="Read aloud" title="Read aloud"></button
       ><button id="return" autofocus>Back to story</button>
     </header>
     <canvas id="turntable"></canvas>

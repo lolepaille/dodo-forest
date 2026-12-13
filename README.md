@@ -4,7 +4,7 @@
 
 One evening the forest goes quiet. Help Didi mend her nest, follow a blue feather beyond the clearing and bring the island’s song home to the chicks.
 
-![Didi helps Ziggy climb a bamboo plant in Bamboo Valley](images/bamboo-valley.jpg)
+![Didi and Ziggy beside the wooden bridge in Bamboo Valley](images/bamboo-valley.jpg)
 
 ## Play
 
@@ -43,6 +43,7 @@ npm install --no-save --package-lock=false playwright-core
 npm run build:qa
 cd chapter-01
 node checks/route.cjs
+node checks/storybook.cjs
 node checks/island.cjs
 node checks/placement.cjs
 node checks/pickups.cjs
@@ -54,6 +55,10 @@ node checks/wildlife.cjs
 ```
 
 The QA build stays outside the published folder. The release, gamepad and wildlife checks use the standalone game directly.
+
+## Storybook interface
+
+The [interface artwork](chapter-01/storybook) includes the controls, animal portraits and puzzle cues. The build embeds the three sprite sheets and [Fraunces](chapter-01/storybook/Fraunces-LICENSE.txt) for offline play. The buttons keep their text, input handlers and keyboard focus in HTML. The storybook check verifies title, music puzzle and Mango Grove controls at six viewport sizes.
 
 ## Credits
 

@@ -1,3 +1,4 @@
+import { printStyles } from './storybook/print.mjs';
 import { build } from 'esbuild';
 import { mkdirSync, readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -25,7 +26,7 @@ const result = await build({
 mkdirSync('../docs',{recursive:true});
 writeFileSync(
   process.argv.includes('--qa') ? 'test.html' : '../docs/index.html',
-  readFileSync('page.html', 'utf8').replace('/*GAME*/', () =>
+  readFileSync('page.html', 'utf8').replace('/*STORYBOOK*/', printStyles).replace('/*GAME*/', () =>
     result.outputFiles[0].text.replace(/<\/script/gi, '<\\/script'),
   ),
 );
