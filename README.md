@@ -45,6 +45,7 @@ cd chapter-01
 node checks/route.cjs
 node checks/island.cjs
 node checks/placement.cjs
+node checks/pickups.cjs
 node checks/revisits.cjs
 node checks/release.cjs
 node checks/gamepad.cjs

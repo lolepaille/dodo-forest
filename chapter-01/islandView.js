@@ -110,7 +110,7 @@ export function createView({ scene, assets, models, hero, soft, shade, palette }
     o.position.set(x, y, z);
     o.rotation.set(0, rot, 0);
     o.scale.setScalar(s);
-    o.material = palette;
+    if (!models[n]) o.material = palette;
     o.receiveShadow = true;
     o.castShadow = true;
     parent.add(o);
@@ -379,12 +379,29 @@ export function createView({ scene, assets, models, hero, soft, shade, palette }
     }
   }
   let rollProgress = 0;
+  // Measure the imported fruit as it turns. Each sampled angle uses the
+  // lowest vertex, including the uneven shoulder and the little leaf.
+  const positions = models.Mango.geometry.attributes.position;
+  const support = Array.from({ length: 180 }, (_, i) => {
+    const angle = (i * PI) / 90,
+      s = -sin(angle),
+      c = -cos(angle);
+    let bottom = 0;
+    for (let k = 0; k < positions.count; k++)
+      bottom = max(bottom, positions.getX(k) * s + positions.getY(k) * c);
+    return bottom;
+  });
+  function mangoBase(obj) {
+    const u = ((((obj.rotation.z * 90) / PI) % 180) + 180) % 180,
+      k = Math.floor(u);
+    return obj.scale.y * T.MathUtils.lerp(support[k], support[(k + 1) % 180], u - k);
+  }
   const big = m('Mango', -6.56, 0.519, 1.38, 1.47),
     fruit = m('Mango', 0, 2.56, 1, 1.18),
     catcher = m('Basket', 0, 0.07, 0.8, 0.86);
   const markers = [-1, 0, 1].map((i) => oval(orchard, i * 1.87, 0.023, 0.8, 0.73, 0.026, 0.56, 0xfcdb77));
   const clues = clueSites.map(([x, z], i) => m('Stone' + i, x, 0, z, 0.61));
-  const hiddenPeg = m('Reeds', clueSites[2][0], 0.42, clueSites[2][1], 0.67);
+  const hiddenPeg = m('Peg', clueSites[2][0], 0.42, clueSites[2][1], 0.81);
   let pushes = 0;
   // Lagoon. Looking out to sea from the dunes.
   turf(beach, 0, 5.75, 40, 16, '#f3d69e', '#b692603b', null);
@@ -424,19 +441,10 @@ export function createView({ scene, assets, models, hero, soft, shade, palette }
   const crab = friend(beach, 5, 1, 0, -1, 1.25, 0.18);
   const shells = [0, 1, 2].map((i) => b('Shell' + i, -0.78 + i * 1.8, 0.01, 0.74, 1.23));
   shells.forEach((o) => (o.material = palette.clone()));
-  const conch = b('Conch', 6.69, 0.072, -0.56, 1.44);
-  // The original shell is a closed spiral. Add a lip with a dark opening.
-  const lip = new T.Mesh(new T.CylinderGeometry(0.207, 0.138, 0.45, 18), surface(0xffb677));
-  lip.rotation.z = -PI / 2;
-  lip.position.set(0.253, 0.206, 0);
-  conch.add(lip);
-  const throat = new T.Mesh(new T.CircleGeometry(0.174, 18), surface(0x803a32));
-  throat.rotation.y = PI / 2;
-  throat.position.set(0.48, 0.206, 0);
-  conch.add(throat);
+  const conch = b('Conch', 6.69, 0, -0.56, 1.44);
   const arrow = new T.Mesh(new T.ConeGeometry(0.175, 0.37, 12), new T.MeshBasicMaterial({ color: 0xffed79 }));
   arrow.rotation.z = -PI / 2;
-  arrow.position.set(0.77, 0.11, 0);
+  arrow.position.set(0.91, 0.14, 0);
   conch.add(arrow);
   for (let i = 0; i < 12; i++)
     b('Shell' + (i % 3), 9.05 - i * 1.62, 0.03, 5.61 + 0.46 * cos(i * 5), 0.32 + 0.13 * cos(i), i);
@@ -517,7 +525,7 @@ export function createView({ scene, assets, models, hero, soft, shade, palette }
   }
   const wind = make(rewards, 'Chimes', -2.33, 2.13, -1.41, 0.83),
     seed = make(rewards, 'Slide', -3.46, 0.7, -0.49, 0.63),
-    sea = make(rewards, 'Conch', 3.73, 0.075, 1.79, 1.19),
+    sea = make(rewards, 'Conch', 3.73, 0, 1.79, 1.19),
     lantern = make(rewards, 'Crystal', -1.64, 0, -1.64, 0.49);
   const beds = [0, 1, 2].map((i) => {
     const x = 3.57 + i * 0.86;
@@ -749,7 +757,7 @@ export function createView({ scene, assets, models, hero, soft, shade, palette }
       pushes = entering ? S.nudges : min(S.nudges, pushes + dt * 2.75);
       big.position.x = mangoX(pushes);
       big.rotation.z = (-pushes * PI) / 2;
-      big.position.y = 1.47 * Math.hypot(0.42 * cos(big.rotation.z), 0.29 * sin(big.rotation.z));
+      big.position.y = mangoBase(big);
       big.visible = q[3] < 2;
       pip.position.x = big.position.x - 0.88;
       const catching = a.mode === 'catch',
@@ -768,8 +776,10 @@ export function createView({ scene, assets, models, hero, soft, shade, palette }
         const track = tracks[a.way > 0 ? 1 : 0];
         rollProgress = a.fall * a.fall;
         fruit.rotation.z = -rollProgress * 6.5;
-        const floor = track.y - Math.round(rollProgress * 4) * 0.218 + 0.08;
-        const radius = 1.18 * Math.hypot(0.42 * cos(fruit.rotation.z), 0.29 * sin(fruit.rotation.z));
+        const segment = rollProgress * 4;
+        const drops = Math.floor(segment) + T.MathUtils.smoothstep(segment % 1, 0.52, 0.97);
+        const floor = track.y - drops * 0.218 + 0.08;
+        const radius = mangoBase(fruit);
         fruit.position.set(5.37 + 2.44 * rollProgress, floor + radius, track.z);
       }
       const lift = q[3] >= 3 ? 1 : a.mode === 'lift' ? a.fall : 0,

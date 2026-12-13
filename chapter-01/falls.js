@@ -41,7 +41,7 @@ function water(falling) {
   mat.customProgramCacheKey = () => (falling ? 'falls' : 'pool');
   return mat;
 }
-export function buildFalls(scene, assets, palette, make, blob, carry) {
+export function buildFalls(scene, assets, palette, make, blob, carry, twig) {
   const [kit, ...friends] = assets;
   const env = kit.scene,
     get = (n) => env.getObjectByName(n);
@@ -56,6 +56,7 @@ export function buildFalls(scene, assets, palette, make, blob, carry) {
     wheel = get('Mill'),
     peg = get('Peg'),
     foam = get('Foam');
+  peg.geometry = twig.geometry;
   pool.material = water(false);
   pool.castShadow = false;
   const curtains = [get('Curtain0'), get('Curtain1')],

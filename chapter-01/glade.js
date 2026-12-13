@@ -13,6 +13,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { RiggedDodo } from '../src/rigged.js';
 import bird from '../src/hd/models/dodo.glb';
 import kit from './glade.glb';
+import pickupKit from '../blender/pickups/pickups.glb';
 const $ = (id) => document.getElementById(id),
   show = (id, on) => ($(id).hidden = !on);
 const { sin, cos, min, max, atan2, PI, hypot, abs } = Math,
@@ -57,6 +58,10 @@ fill.position.set(0, 3, 6);
 scene.add(fill);
 const d = new RiggedDodo(null, bird, { wing: 0.45, tint: new T.Color(0xfff8ea) });
 scene.add(d.root);
+const pickupsReady = new GLTFLoader().parseAsync(
+  pickupKit.buffer.slice(pickupKit.byteOffset, pickupKit.byteOffset + pickupKit.byteLength),
+  '',
+);
 let kitScene;
 const load = new GLTFLoader()
   .parseAsync(kit.buffer.slice(kit.byteOffset, kit.byteOffset + kit.byteLength), '')
@@ -216,13 +221,23 @@ function carry(obj, x, y, z) {
   obj.position.add(gripOffset.set(x, y, z).applyQuaternion(obj.quaternion));
 }
 let animateFalls;
-function scenery(assets) {
+function scenery(assets, pickups) {
   kitScene.traverse((o) => {
     if (o.isMesh) {
       o.castShadow = o.receiveShadow = true;
       o.material = palette;
       models[o.name] = o;
     }
+  });
+  // Use the shared pickup collection in every region, including the nest and field-book tokens.
+  pickups.scene.traverse((o) => {
+    if (!o.isMesh) return;
+    const map = o.material.map;
+    if (map) map.anisotropy = 4;
+    o.material = map ? new T.MeshLambertMaterial({ map, side: T.DoubleSide }) : palette;
+    o.castShadow = o.receiveShadow = true;
+    o.position.set(0, 0, 0);
+    models[o.name] = o;
   });
   ground();
   // Distant ridges conceal the square edge of the playable ground.
@@ -242,9 +257,25 @@ function scenery(assets) {
   chicks = family(scene);
   flowers = [0, 1].map((i) => make('Bloom' + i, 0, -0.72, 1.07, 0, 0.49));
   tree = make('BananaTree', -8, -0.65, 1.12);
+  const stalk = new T.Mesh(
+    new T.TubeGeometry(
+      new T.CatmullRomCurve3([
+        V(-0.22, 2.46, 0.02),
+        V(0.08, 2.42, 0.22),
+        V(0.22, 2.19, 0.4),
+        V(0.224, 1.9, 0.45),
+      ]),
+      12,
+      0.058,
+      8,
+      false,
+    ),
+    new T.MeshLambertMaterial({ color: 0x81902d }),
+  );
+  tree.add(stalk);
   make('Log', -4.25, 1.5);
   blob(-4.25, 1.5, 1.4, 5);
-  fruit = make('Fruit', -7.75, -0.15, 1.58, 0.25, 1.26);
+  fruit = make('Fruit', -7.75, -0.15, 1.32, -0.27, 1.26);
   toto = meetToto(scene);
   blob(8, -1.5, 2.6, 2.3);
   bells = [0, 1, 2].map((i) => make('Bell' + i, 6 + 2 * i, 1.5));
@@ -306,7 +337,7 @@ function scenery(assets) {
   for (let i = 0; i < 12; i++) make(i % 4 ? 'Fern1' : 'Palm', 34, r(-3, 6), r(1, 1.65));
   make('Palm', 17.2, -1.9, 1.16);
   make('Palm', 27.41, -3.25, 1.18);
-  animateFalls = buildFalls(scene, assets, palette, make, blob, carry);
+  animateFalls = buildFalls(scene, assets, palette, make, blob, carry, models.Peg);
   // Group repeated plants in instanced draws.
   for (const key of Object.keys(models)) {
     if (!/^(Fern|Grove|Tuft|Palm|Stone)/.test(key)) continue;
@@ -1491,17 +1522,18 @@ function updateObjects(dt) {
   let drop = step === 0 ? 0 : clamp((now - sway) * 1.5, 0, 1);
   fruit.position.set(
     -7.75 + 0.28 * drop,
-    1.77 - 1.34 * drop + 0.53 * sin(PI * drop) + 0.044 * sin(now * 4),
+    2.09 - 1.182 * drop + 0.44 * sin(PI * drop) + 0.03 * sin(now * 4),
     -0.15 + 1.31 * drop,
   );
   reed.visible = step === 5 || step === 6;
   reed.position.y = 0.69 + 0.1 * sin(now * 3);
+  if (step === 0) tree.localToWorld(fruit.position.set(0.224, 1.88, 0.45));
   if (step === 2 || step === 6) {
     if (step === 2) {
-      carry(fruit, 0.058, -0.29, 0.04);
+      carry(fruit, 0, -0.012, 0.038);
       fruit.scale.setScalar(0.86);
     } else {
-      carry(reed, 0, -0.156, 0.034);
+      carry(reed, 0, -0.23, 0.044);
       reed.scale.setScalar(1);
     }
   }
@@ -1672,9 +1704,15 @@ if (QA)
     },
     hero: d.root,
     shade,
-    fruit,
-    reed,
-    feather,
+    get fruit() {
+      return fruit;
+    },
+    get reed() {
+      return reed;
+    },
+    get feather() {
+      return feather;
+    },
     falls: f,
     get island() {
       return island;
@@ -1705,9 +1743,9 @@ if (QA)
     act,
     hop,
   };
-Promise.all([load, chickReady, totoReady, fallsReady, islandReady])
+Promise.all([load, chickReady, totoReady, fallsReady, islandReady, pickupsReady])
   .then((assets) => {
-    scenery(assets[3]);
+    scenery(assets[3], assets[5]);
     island = adventure({
       scene,
       cam,
