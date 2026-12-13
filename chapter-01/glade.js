@@ -3,7 +3,7 @@ import { islandReady, bridgeHeight } from './islandView.js';
 import { adventure } from './adventure.js';
 let island;
 const previewKey = 'dodo-forest-map-visit-v1';
-import { buildFalls, fallsReady } from './falls.js';
+import { buildFalls, fallsReady, splashAt, diveEnd } from './falls.js';
 import { f, saveBank, resumeBank, target, byWater, leap, crossing, directions } from './crossing.js';
 import { bookFrame } from './friends.js';
 import { meetToto, totoReady } from './toto.js';
@@ -278,7 +278,11 @@ function scenery(assets, pickups) {
   fruit = make('Fruit', -7.75, -0.15, 1.32, -0.27, 1.26);
   toto = meetToto(scene);
   blob(8, -1.5, 2.6, 2.3);
-  bells = [0, 1, 2].map((i) => make('Bell' + i, 6 + 2 * i, 1.5));
+  bells = [0, 1, 2].map((i) => {
+    const x = 6 + 2 * i;
+    blob(x, 1.5, 1.42, 1.17);
+    return make('Bell' + i, x, 1.5);
+  });
   reed = make('Reeds', 8, -0.01, 1.18);
   feather = make('Feather', 0, -1);
   secret = make('Bloom0', -10, 3, 0.95, 0, 0.46);
@@ -819,7 +823,7 @@ function waterScene() {
     }
     brook.gain.setTargetAtTime(0.092 * clamp(1 - distance(24, -2.4) / 14, 0, 1), ctx.currentTime, 0.32);
   }
-  if (f.dive && now - f.dive > 5.7) f.dive = 0;
+  if (f.dive && now - f.dive > diveEnd) f.dive = 0;
 
   if (game === 'flow' && elapsed > 3.2) {
     game = 'play';
@@ -827,7 +831,7 @@ function waterScene() {
     hint('Bubbles is ready for his dive!', 3);
   }
   if (game === 'dive') {
-    if (elapsed >= 1.27 && !f.splashed) {
+    if (elapsed >= splashAt && !f.splashed) {
       splashSound(1.8, f.big ? 0.49 : 0.22);
       f.splashed = true;
     }
@@ -1545,8 +1549,9 @@ function updateObjects(dt) {
   toto.pose(now, dt, p, totoSpeaking, totoSpeaking ? syllable() : 0);
   bells.forEach((o, i) => {
     const t = clamp((glow[i] - now) / 0.56, 0, 1);
-    o.scale.y = 1 + 0.28 * sin(t * PI);
-    o.material.emissive.setRGB(t * 1.7, t * 0.91, t * 0.25);
+    const spring = sin(t * PI);
+    o.scale.set(1 - 0.08 * spring, 1 + 0.28 * spring, 1 - 0.08 * spring);
+    o.material.emissive.setHex([0xff523a, 0xffca28, 0x329aff][i]).multiplyScalar(t * 1.6);
   });
   feather.visible = step === 8 || step === 9 || step >= 14;
   if (step >= 9) {

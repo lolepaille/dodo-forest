@@ -12,6 +12,74 @@ const { sin, cos, PI, min, max } = Math;
 const V = (...a) => new T.Vector3(...a);
 const time = { value: 0 },
   flow = { value: 0 };
+// Both the splash sound and the first ripple use this same point on the dive clock.
+export const splashAt = 1.27,
+  diveEnd = 5.7;
+function frogMotion(pivot, landing) {
+  const root = pivot.children[0];
+  const turn = new T.Group();
+  turn.name = 'DiveTurn';
+  pivot.add(turn);
+  turn.add(root);
+  root.position.y -= 0.5;
+  const limbs = ['Left', 'Right'].map((side) => ({
+    arm: root.getObjectByName('Arm' + side),
+    hip: root.getObjectByName('Hip' + side),
+    foot: root.getObjectByName('Foot' + side),
+    heel: root.getObjectByName('Foot' + side).position.clone(),
+  }));
+  const { smoothstep: ease, clamp, lerp } = T.MathUtils;
+  return (time, p, endX, big, active) => {
+    const age = active ? time : 0;
+    const splash = age - splashAt;
+    const jump = clamp((age - 0.23) / (splashAt - 0.23), 0, 1);
+    const back = clamp((age - 4.32) / 1.06, 0, 1);
+    const u = age < 4.32 ? jump : back;
+    const arc = 4 * u * (1 - u);
+    const flight = ease(u, 0, 0.14) * (1 - ease(u, 0.82, 1));
+    const tuck = big && age < splashAt ? ease(u, 0.21, 0.42) * (1 - ease(u, 0.54, 0.76)) : 0;
+    const compress = (a, width) => (a > 0 && a < width ? sin((PI * a) / width) ** 2 : 0);
+    const crouch =
+      compress(age, 0.25) + 0.72 * compress(age - 4.05, 0.28) + 0.85 * compress(age - 5.38, 0.24);
+    const kick = flight * (1 - 0.88 * tuck);
+    const reach = flight * ease(u, 0.12, 0.36) * (1 - tuck);
+    // Fold the feet behind the hips and swing the palms forward. The idle
+    // mixer still drives the throat and head under the turn.
+    for (const { arm, hip, foot, heel } of limbs) {
+      arm.rotation.x = -0.81 * reach + 0.23 * tuck;
+      hip.rotation.x = 0.53 * kick - 0.15 * tuck;
+      foot.position.copy(heel);
+      foot.position.z -= 0.046 * kick;
+      foot.position.y -= 0.025 * kick;
+      foot.rotation.x = 0.39 * kick;
+    }
+    const toWater = jump - back;
+    const bob =
+      -0.33 +
+      0.067 * sin(6 * max(0, splash)) -
+      0.69 * compress(splash, 0.47) +
+      0.14 * compress(splash - 0.47, 0.49);
+    const surface = lerp(0.64, bob, toWater);
+    const high = age < 4.32 ? (big ? 3.52 : 2.03) : 1.98;
+    pivot.position.set(lerp(19.14, endX, toWater), surface + high * arc, -0.04 - 0.83 * toWater);
+    const look = clamp((p.x - pivot.position.x) * 0.44, -1.05, 1.05);
+    const direction = Math.atan2(endX - 19.14, -0.83);
+    // Cheat the yaw toward the audience so both dives show his face.
+    const facing = lerp(look, direction - 0.58, ease(age, 0, 0.23) * (1 - ease(splash, 0, 0.46)));
+    pivot.rotation.y = lerp(facing, direction - PI, ease(age, 3.88, 4.29) * (1 - ease(age, 5.38, diveEnd)));
+    // Rotate about the belly in the air. Keep the soles anchored on compression.
+    const height = 1 - 0.25 * crouch - 0.14 * tuck + 0.08 * kick;
+    turn.scale.set(1 + 0.095 * crouch, height, 1 + 0.085 * crouch + 0.082 * kick);
+    turn.position.y = 0.5 * height;
+    turn.rotation.x =
+      flight * lerp(-0.51, 0.78, ease(u, 0.16, 0.85)) +
+      (big && age < splashAt ? 2 * PI * ease(u, 0.18, 0.87) : 0);
+    landing.position.y = 0.663;
+    landing.visible = toWater < 0.18;
+    landing.material.opacity = 0.4 * max(0, 1 - toWater / 0.18);
+  };
+}
+
 function water(falling) {
   const mat = new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide });
   mat.onBeforeCompile = (s) => {
@@ -143,7 +211,10 @@ export function buildFalls(scene, assets, palette, make, blob, carry, twig) {
     for (let i = 1; i < path.length; i++)
       curve.add(new T.LineCurve3(V(...path[i - 1], -1.35), V(...path[i], -1.35)));
     const pipe = new T.Mesh(new T.TubeGeometry(curve, 30, 0.048, 8, false), lit);
-    const bead = new T.Mesh(new T.SphereGeometry(0.093, 10, 8), new T.MeshBasicMaterial({ color: 0xffffff }));
+    const bead = new T.Mesh(
+      new T.SphereGeometry(0.093, 10, 8),
+      new T.MeshBasicMaterial({ color: 0xffffff }),
+    );
     pipe.visible = bead.visible = false;
     scene.add(pipe, bead);
     return { curve, pipe, bead };
@@ -169,6 +240,7 @@ export function buildFalls(scene, assets, palette, make, blob, carry, twig) {
   );
   scene.add(ripple);
   const landing = blob(19.14, -0.04, 1.1, 0.7);
+  const poseFrog = frogMotion(bubbles, landing);
   let spin = [0, 0];
   function animate(dt, t, p, step, f) {
     time.value = t;
@@ -214,29 +286,11 @@ export function buildFalls(scene, assets, palette, make, blob, carry, twig) {
     lower.visible = k > 0.15;
     foam.scale.set(1.28, 0.91 + 0.32 * sin(t * 7), 1.14);
     lower.scale.y = 0.78 + 0.22 * cos(t * 8);
-    const dive = f.dive ? min(1, (t - f.dive) / 1.27) : 0;
-    const retreat = f.dive ? min(1, max(0, (t - f.dive - 4.4) / 1.3)) : 0;
     const endX = f.big ? 24.9 : 22.38;
-    const splash = t - f.dive - 1.27;
-    const landed = f.dive && dive === 1;
-    bubbles.position.set(
-      19.14 + (endX - 19.14) * dive,
-      0.64 * (1 - dive) + sin(PI * dive) * (f.big ? 3.7 : 2.46) + (landed ? -0.23 + 0.07 * sin(6 * t) : 0),
-      -0.04 - 0.83 * dive,
-    );
-    if (retreat > 0) {
-      bubbles.position.lerp(V(19.14, 0.64, -0.04), retreat);
-      bubbles.position.y += sin(PI * retreat) * 1.9;
-    }
-    bubbles.rotation.y =
-      retreat > 0
-        ? -1.45
-        : dive > 0 && !landed
-          ? 1.5
-          : Math.max(-1.05, min(1.05, (p.x - bubbles.position.x) * 0.44));
-    bubbles.rotation.z = -0.16 * sin(PI * dive);
-    landing.visible = !f.dive;
-    landing.position.y = 0.663;
+    const age = t - f.dive;
+    const splash = age - splashAt;
+    const landed = f.dive && splash >= 0;
+    poseFrog(age, p, endX, f.big, f.dive);
     fly.position.set(
       f.next[0] + 0.18 * sin(t * 3),
       1.14 + 0.15 * sin(t * 5),
