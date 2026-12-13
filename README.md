@@ -1,0 +1,56 @@
+# Dodo Forest · The Secret of the Singing Tree
+
+One evening the forest goes quiet. Help Didi mend her nest, follow a blue feather beyond the clearing and bring the island’s song home to the chicks.
+
+![Didi helps Ziggy climb a bamboo plant in Bamboo Valley](images/bamboo-valley.jpg)
+
+## Play
+
+[Download the single-file game](https://github.com/lolepaille/dodo-forest/raw/refs/heads/main/docs/index.html) and open it in a browser with WebGL 2. The game runs offline and includes the models, paintings, music and recorded dialogue.
+
+Choose **Begin the story** for all seven chapters. **Explore the island** starts at the map with a separate save. Try Bamboo Valley first. Meet one of twelve friends, turn the model around and answer a question to grow a flower beside the nest.
+
+| Action | Keyboard |
+| --- | --- |
+| Move | WASD or arrow keys |
+| Hop | Space |
+| Peck, carry or interact | E |
+| Meet an animal | F |
+| Map and field book after chapter two | Tab and J |
+| Close or skip | Escape |
+
+Touch and gamepad controls are also supported. Each browser saves progress locally. Changing devices or switching between a downloaded file and a website starts a separate save.
+
+## Build
+
+The playable version is in `docs/index.html`. To rebuild it from the source and embedded assets, install Node.js and run these commands from the repository root.
+
+```sh
+npm ci
+npm run build
+```
+
+Run `npm run serve` with Python 3 installed to test at [localhost](http://127.0.0.1:8080/). The static site needs only the contents of `docs/`.
+
+## Test
+
+With Chrome installed, run these commands from the repository root. Tests use temporary browser profiles.
+
+```sh
+npm install --no-save --package-lock=false playwright-core
+npm run build:qa
+cd chapter-01
+node checks/route.cjs
+node checks/island.cjs
+node checks/placement.cjs
+node checks/revisits.cjs
+node checks/release.cjs
+node checks/gamepad.cjs
+node checks/wildlife.cjs
+```
+
+The QA build stays outside the published folder. The release, gamepad and wildlife checks use the standalone game directly.
+
+## Credits
+
+Built with [Three.js](THREE-LICENSE.txt). Wildlife learning draws on the [Mauritian Wildlife Foundation’s forest guide](https://www.mauritian-wildlife.org/news/2025-03-21/international-day-of-forests--mauritian-forests-sustain-endemic-wildlife) and [work on Île aux Aigrettes](https://www.mauritian-wildlife.org/news/2024-06-06/anou-protez-nou-bann-zil--mautourco-driverguides-visit-ile-aux-aigrettes).

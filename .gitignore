@@ -1,0 +1,9 @@
+node_modules/
+.env
+.env.*
+.DS_Store
+*.pem
+*.key
+*.blend*
+*.log
+chapter-01/test.html

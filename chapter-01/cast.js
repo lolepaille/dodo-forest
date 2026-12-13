@@ -1,0 +1,13 @@
+import Chick from '../blender/island/rigs/Chick.glb';
+import Toto from '../blender/island/rigs/Toto.glb';
+import Pip from '../blender/island/rigs/Pip.glb';
+import Kiki from '../blender/island/rigs/Kiki.glb';
+import Lulu from '../blender/island/rigs/Lulu.glb';
+import Ziggy from '../blender/island/rigs/Ziggy.glb';
+import Bubbles from '../blender/island/rigs/Bubbles.glb';
+import Hatchling from '../blender/island/rigs/Hatchling.glb';
+import Crab from '../blender/island/rigs/Crab.glb';
+import Butterfly from '../blender/island/rigs/Butterfly.glb';
+import Dragonfly from '../blender/island/rigs/Dragonfly.glb';
+import Firefly from '../blender/island/rigs/Firefly.glb';
+export const cast = [Chick, Toto, Pip, Kiki, Lulu, Ziggy, Bubbles, Hatchling, Crab, Butterfly, Dragonfly, Firefly];

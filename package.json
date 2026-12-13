@@ -1,0 +1,15 @@
+{
+  "name": "dodo-forest",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The Secret of the Singing Tree, a seven-chapter wildlife adventure set in Mauritius.",
+  "scripts": {
+    "build": "node chapter-01/build.mjs",
+    "build:qa": "node chapter-01/build.mjs --qa",
+    "serve": "python3 -m http.server 8080 --bind 127.0.0.1 --directory docs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "three": "^0.187.0"
+  }
+}

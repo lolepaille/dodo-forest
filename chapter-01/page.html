@@ -1,0 +1,825 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"
+  />
+  <title>Dodo Forest • The Secret of the Singing Tree</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-user-select: none;
+      user-select: none;
+      touch-action: none;
+    }
+    body {
+      margin: 0;
+      background: #112d28;
+      color: #fff9df;
+      font:
+        650 clamp(15px, 2.4vmin, 24px)/1.32 ui-rounded,
+        'Avenir Next',
+        system-ui,
+        sans-serif;
+      overflow: hidden;
+    }
+    canvas,
+    #shade,
+    #title {
+      display: block;
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    #shade {
+      pointer-events: none;
+      background: radial-gradient(ellipse at 50% 44%, transparent 48%, #1233263d 108%);
+    }
+    #title {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: linear-gradient(#0629268c, transparent 51%, #0c292779);
+      text-shadow: 0 3px 10px #37220d75;
+    }
+    #title small {
+      font-size: 0.76em;
+      letter-spacing: 0.23em;
+      text-transform: uppercase;
+    }
+    h1 {
+      font-family: Georgia, serif;
+      font-weight: 600;
+      font-size: clamp(38px, 10vmin, 110px);
+      line-height: 0.99;
+      letter-spacing: -0.055em;
+      margin: 0.17em 0 0.3em;
+    }
+    button,
+    #task,
+    #skip,
+    #speech,
+    #help {
+      font: inherit;
+      border: 0;
+      color: #193d34;
+      background: #fff6d9;
+      border-radius: 1.4em;
+      padding: 0.58em 1.08em;
+      box-shadow:
+        0 0.2em 0 #4e39154d,
+        0 0.3em 1.2em #2f260e28;
+    }
+    button {
+      cursor: pointer;
+      font-weight: 800;
+    }
+    button:active {
+      transform: translateY(2px);
+    }
+    button:hover {
+      filter: brightness(1.07);
+    }
+    button:focus-visible {
+      outline: 4px solid #379bc9;
+    }
+    #start {
+      position: absolute;
+      bottom: 12%;
+    }
+    #title button:not(#start):not(#browse):not(#visit):not(#islandVisit) {
+      position: absolute;
+      bottom: 4%;
+      right: 4%;
+    }
+    #start,
+    #peck,
+    .sel {
+      background: #ffca4c;
+      box-shadow:
+        0 0.24em 0 #bf6623,
+        0 6px 19px #352f2355;
+    }
+    #title {
+      justify-content: flex-start;
+      padding-top: 8vh;
+    }
+    #title p {
+      margin: 3px 0 12px;
+    }
+    #gap {
+      height: 47vh;
+    }
+    #tips {
+      position: absolute;
+      bottom: 2.8%;
+      font-size: 0.75em;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    #task,
+    #speech,
+    #help,
+    #finish,
+    #choice {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      text-align: center;
+    }
+    #task {
+      top: 4%;
+      width: max-content;
+      max-width: 80%;
+      padding: 0.57em 1.2em;
+    }
+    #speech {
+      bottom: 6%;
+      width: max-content;
+      max-width: min(90%, 38em);
+      padding: 0.78em 1.36em;
+      border-radius: 1.05em;
+    }
+    #speech b {
+      display: block;
+      color: #a04421;
+      font-size: 0.82em;
+      letter-spacing: 0.06em;
+    }
+    #skip,
+    #mute {
+      position: fixed;
+      top: 4%;
+      right: 2.3%;
+      font-size: 0.77em;
+    }
+    #mute {
+      right: auto;
+      left: 2.3%;
+      padding: 0.6em;
+      width: 2.8em;
+    }
+    #help {
+      bottom: 3%;
+      background: #143829df;
+      color: #fffce4;
+      width: max-content;
+      font-size: 0.84em;
+      max-width: 88%;
+    }
+    #target {
+      position: fixed;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      color: #ffdf54;
+      font-size: 1.8em;
+      text-shadow:
+        0 2px 0 #963913,
+        0 0 9px #ffd566;
+    }
+    #choice,
+    #finish {
+      width: min(90%, 30em);
+      bottom: 8%;
+      background: #fff7db;
+      color: #193d34;
+      border-radius: 1.55em;
+      padding: 1.1em;
+    }
+    h2 {
+      font:
+        700 1.6em Georgia,
+        serif;
+      margin: 0 0 0.28em;
+    }
+    #finish p {
+      margin: 0.4em 0 0.9em;
+    }
+    #finish button,
+    #choice button {
+      font-size: 0.87em;
+      margin: 0.3em;
+      padding: 0.75em 1em;
+    }
+    #stick,
+    #jump,
+    #peck {
+      position: fixed;
+      bottom: 6%;
+      border-radius: 50%;
+      width: 15vmin;
+      height: 15vmin;
+      padding: 0;
+      font-size: 3.5vmin;
+      border: 0.65vmin solid #fffce7;
+    }
+    #jump {
+      right: 4%;
+      bottom: 12%;
+      background: #fff8de;
+    }
+    #peck {
+      right: 21%;
+    }
+    #stick {
+      left: 5%;
+      width: 25vmin;
+      height: 25vmin;
+      background: #ffffff44;
+      display: grid;
+      place-items: center;
+    }
+    #knob {
+      background: #fffde6;
+      width: 48%;
+      height: 48%;
+      border-radius: 50%;
+    }
+    @media (pointer: coarse) {
+      #tips {
+        display: none;
+      }
+      #help {
+        bottom: 30%;
+        font-size: 0.85em;
+      }
+      #task {
+        max-width: 70%;
+        font-size: 0.9em;
+      }
+    }
+    #title #browse {
+      position: absolute;
+      bottom: auto;
+      right: auto;
+      top: 3.4%;
+      left: 2.8%;
+      display: flex;
+      align-items: center;
+      gap: 0.5em;
+      color: #ffe9ae;
+      background: #153b32e0;
+      border: 1px solid #ffe7ad77;
+      font-size: clamp(14px, 1.8vmin, 20px);
+    }
+    #browse svg {
+      width: 1.4em;
+      height: 1.4em;
+    }
+    #meet {
+      position: fixed;
+      left: 2.3%;
+      top: calc(4% + 3.8em);
+      font-size: 0.79em;
+      color: #fffbe2;
+      background: #174c3fee;
+      border: 1px solid #ffedac99;
+    }
+    #meet small {
+      color: #ffe296;
+      margin-left: 0.4em;
+    }
+    #friends #home {
+      color: #276950;
+      font-size: 0.81em;
+      font-weight: 800;
+    }
+    #friends #answers {
+      display: flex;
+      gap: 0.7em;
+      justify-content: center;
+    }
+    #friends #answers button {
+      min-width: 30%;
+      background: #226349;
+    }
+    #friends #answers .sel {
+      background: #ffdc80;
+      color: #273a27;
+      box-shadow: 0 3px 0 #b97132;
+    }
+    #friends #animalHint {
+      color: #89511d;
+      margin: 0.45em auto;
+      font-size: 0.83em;
+    }
+    #friends #animalHint:empty {
+      display: none;
+    }
+    #friends #readAnimal {
+      margin-left: auto;
+      margin-right: 0.6em;
+      padding: 0.5em 0.7em;
+    }
+    #friends #pageLine {
+      margin: 0.45em auto 0.7em;
+      max-width: 36em;
+    }
+    #friends footer nav {
+      margin-top: 1em;
+    }
+    #friends[open] {
+      overflow-y: auto;
+      touch-action: pan-y;
+    }
+    @media (max-height: 540px) and (min-aspect-ratio: 6/5) {
+      dialog#friends[open] {
+        grid-template-columns: 35% 65%;
+        grid-template-rows: auto 1fr;
+      }
+      #friends header {
+        grid-column: 1/-1;
+      }
+      #friends footer {
+        align-self: center;
+        padding: 8px 5%;
+      }
+      #friends footer h2 {
+        font-size: 23px;
+      }
+      #friends footer nav {
+        margin-top: 0.55em;
+      }
+      #friends #turntable {
+        min-height: 0;
+        min-width: 0;
+      }
+    }
+    #friends {
+      padding: 0;
+      border: 1px solid #fff0c6;
+      outline: 0;
+      overflow: hidden;
+      background: radial-gradient(ellipse at 50% 37%, #fffcf0, #f9ebc9 72%, #e6ce9d);
+      color: #193d34;
+      box-shadow: 0 2em 6em #091b2180;
+      width: min(840px, 94vw);
+      height: min(840px, 94dvh);
+      max-height: 95dvh;
+      max-width: 95vw;
+      border-radius: 1.5em;
+    }
+    #friends::backdrop {
+      background: #072c29bd;
+      backdrop-filter: blur(9px);
+    }
+    #friends[open] {
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      text-align: center;
+    }
+    #friends header {
+      margin: clamp(12px, 3vh, 26px) 5% 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    #friends header span,
+    #kind {
+      font-size: 0.68em;
+      letter-spacing: 0.14em;
+      font-weight: 850;
+      text-transform: uppercase;
+      color: #96522a;
+    }
+    #friends #turntable {
+      display: block;
+      width: 100%;
+      height: 100%;
+      position: static;
+      cursor: grab;
+    }
+    #friends #turntable:active {
+      cursor: grabbing;
+    }
+    #friends footer {
+      padding: 0 5% clamp(12px, 3vh, 26px);
+    }
+    #friends h2 {
+      font-size: clamp(28px, 5vh, 52px);
+      margin: 0.07em 0;
+      letter-spacing: -0.04em;
+    }
+    #friends p {
+      font-size: 0.87em;
+      margin: 0.45em 0 1em;
+    }
+    #friends nav {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1.3em;
+    }
+    #friends button {
+      font-size: 0.78em;
+      background: #205246;
+      color: #fffae8;
+    }
+    #friends #number {
+      min-width: 4.2em;
+      font-size: 0.8em;
+      font-variant-numeric: tabular-nums;
+    }
+    #friends #return {
+      font-size: 0.76em;
+    }
+    @media (max-width: 700px), (max-height: 520px) {
+      #title #browse {
+        font-size: 13px;
+        top: 2.5%;
+        left: 3%;
+      }
+      #title {
+        padding-top: 13vh;
+      }
+      #title #browse span {
+        display: none;
+      }
+      #friends p {
+        margin: 0.25em 0 0.55em;
+      }
+      #friends nav {
+        gap: 0.5em;
+      }
+      #friends header span {
+        font-size: 0.64em;
+      }
+      #friends button {
+        min-height: 36px;
+      }
+    }
+
+    #title #visit {
+      position: absolute;
+      top: 3.4%;
+      bottom: auto;
+      right: 2.8%;
+      font-size: clamp(13px, 1.8vmin, 20px);
+      background: #14483ee8;
+      color: #ffedbc;
+      border: 1px solid #eee1a967;
+    }
+    #diveChoice {
+      position: fixed;
+      bottom: 5%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #fff7db;
+      color: #193d34;
+      padding: 0.9em;
+      border-radius: 1.4em;
+      text-align: center;
+      width: min(94vw, 24em);
+    }
+    #diveChoice button {
+      font-size: 0.86em;
+      margin: 0.2em;
+    }
+    #pipes button {
+      position: fixed;
+    }
+    #pipes .pipe {
+      background: transparent;
+      box-shadow: none;
+      transform: translate(-50%, -50%);
+      padding: 0;
+      border-radius: 50%;
+    }
+    #pipes #leave {
+      top: 4%;
+      right: 2.3%;
+      font-size: 0.77em;
+    }
+    @media (pointer: coarse) {
+      #pipes:not([hidden]) ~ #help {
+        bottom: 5%;
+      }
+      #help {
+        bottom: max(20%, calc(25vmin + 7%));
+        pointer-events: none;
+      }
+    }
+    @media (pointer: coarse) and (orientation: landscape) {
+      #help {
+        bottom: 3%;
+        max-width: 42%;
+        font-size: 0.8em;
+      }
+      #pipes:not([hidden]) ~ #help {
+        max-width: 74%;
+      }
+    }
+    @media (max-width: 560px) {
+      #task {
+        max-width: 68%;
+      }
+      #pipes #leave {
+        font-size: 0.69em;
+        padding: 0.66em 0.8em;
+      }
+      #diveChoice button {
+        font-size: 0.81em;
+      }
+      #title h1 {
+        font-size: 9.3vmin;
+      }
+    }
+
+    #title h1 {
+      font-size: clamp(30px, 8.15vmin, 92px);
+      line-height: 0.98;
+      margin-top: 0.18em;
+    }
+    #title #islandVisit {
+      position: absolute;
+      bottom: 12%;
+      left: 5%;
+      font-size: 0.78em;
+      background: #124e46ed;
+      color: #ffedbf;
+      border: 1px solid #f9df99a6;
+    }
+    #chart {
+      position: fixed;
+      right: 2%;
+      top: 4%;
+      background: #16473f;
+      color: #fff7db;
+      font-size: 0.8em;
+    }
+    #storybook {
+      position: fixed;
+      bottom: 3%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(96vw, 38em);
+      max-height: 94dvh;
+      overflow: auto;
+      padding: 1em 1.28em 1.13em;
+      background: #fff6da;
+      color: #183e32;
+      text-align: center;
+      border-radius: 1.25em;
+      box-shadow: 0 8px 32px #21382554;
+      z-index: 5;
+    }
+    #storybook * {
+      touch-action: pan-y;
+    }
+    #storybook h2 {
+      font-size: 1.34em;
+      line-height: 1.08;
+      padding: 0 1.2em;
+    }
+    #storyLine {
+      font-size: 0.87em;
+      line-height: 1.38;
+      margin: 0.42em auto 0.82em;
+      max-width: 39em;
+    }
+    #storyOptions {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.58em;
+    }
+    #storyOptions button {
+      font-size: 0.8em;
+      background: #196153;
+      color: #fff8df;
+      min-height: 2.55em;
+    }
+    #storyOptions .sel {
+      background: #ffca4c;
+      color: #3e3212;
+    }
+    #storyOptions button:disabled {
+      background: #dbd5c5;
+      color: #646358;
+      box-shadow: none;
+    }
+    #storybook.book,
+    #storybook.atlas {
+      top: 50%;
+      bottom: auto;
+      transform: translate(-50%, -50%);
+      width: min(94vw, 41em);
+      padding: 0.97em 1.25em 1.24em;
+    }
+    #storybook.atlas {
+      display: grid;
+      grid-template-columns: minmax(0, 1.62fr) minmax(0, 1fr);
+      column-gap: 0.93em;
+      align-items: center;
+      width: min(96vw, 60em);
+    }
+    #storybook.atlas h2,
+    #storybook.atlas p {
+      grid-column: 1/-1;
+    }
+    #atlas {
+      position: relative;
+    }
+    #atlas img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 0.86em;
+    }
+    #atlas button {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      background: transparent;
+      box-shadow: none;
+      border-radius: 26%;
+    }
+    #atlas button:hover,
+    #atlas button:focus-visible {
+      outline: 3px solid #fff2ac;
+      background: #fffcb521;
+    }
+    #storybook.atlas #storyOptions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.49em;
+    }
+    #storybook.atlas #storyOptions button {
+      border-radius: 1em;
+      font-size: clamp(12px, 1.75vmin, 19px);
+      padding: 0.61em 0.49em;
+      line-height: 1.15;
+    }
+    #bookBack {
+      position: absolute;
+      right: 0.85em;
+      top: 0.72em;
+      font-size: 0.93em;
+      box-shadow: none;
+      background: #eadfbc;
+      padding: 0.26em 0.68em;
+    }
+    #steer {
+      position: fixed;
+      left: 0;
+      bottom: 6%;
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      padding: 0 5vw;
+    }
+    #steer button {
+      background: #ffca4c;
+      font-size: 1.26em;
+    }
+    #steer #dropOut {
+      position: fixed;
+      top: 4%;
+      right: 2%;
+      font-size: 0.77em;
+      background: #fff4ce;
+    }
+    @media (max-aspect-ratio: 1/1) {
+      #storybook.atlas {
+        display: block;
+      }
+      #storybook.atlas #storyOptions {
+        margin-top: 0.8em;
+      }
+      #title #islandVisit {
+        bottom: 5%;
+        left: 50%;
+        transform: translateX(-50%);
+        white-space: nowrap;
+      }
+      #title #tips {
+        display: none;
+      }
+      #title #start {
+        bottom: 15%;
+      }
+      #chart {
+        font-size: 0.73em;
+        padding: 0.67em;
+      }
+      #task {
+        max-width: 58%;
+      }
+    }
+    @media (max-height: 520px) {
+      #storybook.atlas {
+        font-size: 14px;
+        padding: 0.7em;
+      }
+      #storybook.atlas #atlas {
+        max-width: 97vh;
+        justify-self: center;
+      }
+      #storybook.atlas #storyLine {
+        margin: 0.22em auto;
+      }
+      #storyOptions button {
+        padding: 0.54em 0.85em;
+      }
+      #title h1 {
+        font-size: 7.9vmin;
+      }
+    }
+  </style>
+  <canvas id="world"></canvas>
+  <div id="shade"></div>
+  <div id="title">
+    <button id="browse" aria-label="Island friends">
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14" /></svg
+      ><span>Island friends</span>
+    </button>
+    <small>Dodo Forest &nbsp; / &nbsp; Seven chapters</small>
+    <h1>The Secret of the<br />Singing Tree</h1>
+    <div id="gap"></div>
+    <button id="start" disabled>Growing the forest…</button>
+    <button id="islandVisit" disabled>Explore the island</button>
+    <button id="visit" disabled>Visit Whispering Falls</button>
+    <div id="tips">Arrow keys or WASD to walk &nbsp; · &nbsp; Space to hop &nbsp; · &nbsp; E to peck</div>
+  </div>
+  <div hidden id="task" role="status"></div>
+  <div hidden id="target">▼</div>
+  <div id="pipes" hidden>
+    <button class="pipe" id="pipeA" aria-label="Turn left bamboo bend"></button>
+    <button class="pipe" id="pipeB" aria-label="Turn right bamboo bend"></button>
+    <button id="leave">Back</button>
+  </div>
+  <div id="diveChoice" hidden>
+    <h2>Ready, Bubbles?</h2>
+    <button id="little">Little dip</button><button id="giant">Giant splash!</button>
+  </div>
+  <div hidden id="help"></div>
+  <button hidden id="skip">Skip ›</button>
+  <div hidden id="speech"></div>
+  <div hidden id="touch">
+    <div id="stick"><div id="knob"></div></div>
+    <button id="jump">Hop</button><button id="peck">Peck</button>
+  </div>
+  <div hidden id="choice">
+    <h2>Pick a flower for home</h2>
+    <button id="red">🌺 Hibiscus</button><button id="white">🌼 Daisy</button>
+  </div>
+  <div hidden id="finish">
+    <h2>The tree has a heartbeat!</h2>
+    <p>
+      Two taps from the nest. A plop from the pool.<br />The first sound is home. Three new paths are open!
+    </p>
+    <button id="explore" class="sel">Explore the island</button><button id="endBrowse">Island friends</button
+    ><button id="restart">Start over</button>
+  </div>
+  <button hidden id="chart" aria-label="Island map">🗺 Map</button>
+  <div id="steer" hidden>
+    <button id="goLeft" aria-label="Steer left">←</button
+    ><button id="goRight" aria-label="Steer right">→</button><button id="dropOut">Back</button>
+  </div>
+  <section id="storybook" role="dialog" aria-labelledby="storyName" hidden>
+    <button id="bookBack" aria-label="Back">×</button>
+    <h2 id="storyName"></h2>
+    <p id="storyLine"></p>
+    <div id="atlas" hidden>
+      <img id="paintedMap" alt="Dodo Forest island. Choose a place from the list or tap the painting." />
+    </div>
+    <div id="storyOptions"></div>
+  </section>
+  <button id="mute" aria-label="Toggle sound" hidden>♫</button>
+  <button id="meet" hidden aria-keyshortcuts="F"></button>
+  <dialog id="friends" aria-labelledby="pageName">
+    <header>
+      <span id="animalTitle">Island friends</span
+      ><button id="readAnimal" hidden aria-label="Read aloud" title="Read aloud">🔊</button
+      ><button id="return" autofocus>Back to story</button>
+    </header>
+    <canvas id="turntable"></canvas>
+    <footer>
+      <div id="kind"></div>
+      <h2 id="pageName" aria-live="polite"></h2>
+      <div id="home"></div>
+      <p id="pageLine" aria-live="polite"></p>
+      <div id="answers"><button id="pickA"></button><button id="pickB"></button></div>
+      <button id="again" hidden>Play again</button>
+      <div id="animalHint" role="status"></div>
+      <nav>
+        <button id="before">‹ Previous</button><span id="number"></span><button id="after">Next ›</button>
+      </nav>
+    </footer>
+  </dialog>
+  <script>
+    /*GAME*/
+  </script>
+</html>

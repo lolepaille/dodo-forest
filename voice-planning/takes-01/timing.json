@@ -1,0 +1,112 @@
+[
+  {
+    "Scene": "Home tree",
+    "Line": "1",
+    "Character": "Narrator",
+    "Voice": "Lily",
+    "Spoken line": "That evening, the sun slipped behind the mountain. The whole forest held its breath.",
+    "Characters": "84",
+    "Direction": "A quiet storyteller. Let the gap where the song should be linger.",
+    "start": 0.15,
+    "end": 6.55
+  },
+  {
+    "Scene": "Home tree",
+    "Line": "2",
+    "Character": "Narrator",
+    "Voice": "Lily",
+    "Spoken line": "For the first time anyone could remember, the Singing Tree was quiet.",
+    "Characters": "69",
+    "Direction": "A quiet storyteller. Let the gap where the song should be linger.",
+    "start": 7.1,
+    "end": 11.98
+  },
+  {
+    "Scene": "Home tree",
+    "Line": "3",
+    "Character": "Smallest chick",
+    "Voice": "Bella",
+    "Spoken line": "Mummy? Did the tree forget how to sing?",
+    "Characters": "39",
+    "Direction": "A soft, earnest voice. Give the chick a huge yawn.",
+    "start": 12.83,
+    "end": 15.71
+  },
+  {
+    "Scene": "Home tree",
+    "Line": "4",
+    "Character": "Didi the dodo",
+    "Voice": "Jessica",
+    "Spoken line": "I can hear the sea. I can hear your tummy. But I can't hear our tree.",
+    "Characters": "69",
+    "Direction": "Warm and curious. A little surprised by her own bravery.",
+    "start": 16.09,
+    "end": 21.53
+  },
+  {
+    "Scene": "Home tree",
+    "Line": "5",
+    "Character": "Smallest chick",
+    "Voice": "Bella",
+    "Spoken line": "I'll stay awake till you get back. I promise.",
+    "Characters": "45",
+    "Direction": "A soft, earnest voice. Give the chick a huge yawn.",
+    "start": 21.95,
+    "end": 24.99
+  },
+  {
+    "Scene": "Home tree",
+    "Line": "6",
+    "Character": "Didi the dodo",
+    "Voice": "Jessica",
+    "Spoken line": "Come on, little feet. Let's go and find that song.",
+    "Characters": "50",
+    "Direction": "Warm and curious. A little surprised by her own bravery.",
+    "start": 25.49,
+    "end": 28.37
+  },
+  {
+    "Scene": "The trail",
+    "Line": "7",
+    "Character": "Toto the tortoise",
+    "Voice": "Bill",
+    "Spoken line": "I saw something blue float past my nose. A feather, I think.",
+    "Characters": "60",
+    "Direction": "Take your time. Toto has all morning and knows it.",
+    "start": 29.69,
+    "end": 34.57
+  },
+  {
+    "Scene": "The trail",
+    "Line": "8",
+    "Character": "Toto the tortoise",
+    "Voice": "Bill",
+    "Spoken line": "Hop on. I know a shortcut. It only takes an hour.",
+    "Characters": "49",
+    "Direction": "Take your time. Toto has all morning and knows it.",
+    "start": 34.95,
+    "end": 38.47
+  },
+  {
+    "Scene": "Dry waterfall",
+    "Line": "9",
+    "Character": "Bubbles the frog",
+    "Voice": "Will",
+    "Spoken line": "Has anybody seen my waterfall? It was right here yesterday!",
+    "Characters": "59",
+    "Direction": "Bright and theatrical. Deliver the second line with absolute seriousness.",
+    "start": 39.75,
+    "end": 43.67
+  },
+  {
+    "Scene": "Dry waterfall",
+    "Line": "10",
+    "Character": "Bubbles the frog",
+    "Voice": "Will",
+    "Spoken line": "I tried diving into that puddle. Once.",
+    "Characters": "38",
+    "Direction": "Bright and theatrical. Deliver the second line with absolute seriousness.",
+    "start": 44.17,
+    "end": 47.37
+  }
+]
