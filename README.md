@@ -1,5 +1,7 @@
 # Dodo Forest · The Secret of the Singing Tree
 
+**[Play Dodo Forest in your browser](https://lolepaille.github.io/dodo-forest/)**
+
 One evening the forest goes quiet. Help Didi mend her nest, follow a blue feather beyond the clearing and bring the island’s song home to the chicks.
 
 ![Didi helps Ziggy climb a bamboo plant in Bamboo Valley](images/bamboo-valley.jpg)
