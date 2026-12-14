@@ -1,3 +1,4 @@
+import { regionsReady, scenery } from './regions.js';
 import { animals } from './wildlife.js';
 import {
   pipesX,
@@ -20,9 +21,10 @@ import { discoveries, icons, exits } from './journal.js';
 
 const parse = (b) =>
   new GLTFLoader().parseAsync(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength), '');
-export const islandReady = Promise.all(
-  [kit, trellis, ...[5, 1, 2, 3, 7, 8, 4, 11, 9].map((i) => cast[i])].map(parse),
-);
+export const islandReady = Promise.all([
+  regionsReady,
+  ...[kit, trellis, ...[5, 1, 2, 3, 7, 8, 4, 11, 9].map((i) => cast[i])].map(parse),
+]);
 const { sin, cos, PI, abs, min, max } = Math,
   V = (...args) => new T.Vector3(...args);
 function surface(color) {
@@ -102,8 +104,8 @@ export const caneGrips = [
   { x: 0.326, y: 2.66, side: -1 },
 ];
 
-export function createView({ scene, assets, models, hero, soft, shade, palette }) {
-  const [kit, landscape, ...castData] = assets,
+export function createView({ scene, cam, assets, models, hero, soft, shade, palette }) {
+  const [paintings, kit, landscape, ...castData] = assets,
     root = kit.scene;
   const make = (parent, n, x, y, z, s = 1, rot = 0) => {
     const o = (models[n] || root.getObjectByName(n)).clone();
@@ -227,7 +229,12 @@ export function createView({ scene, assets, models, hero, soft, shade, palette }
           `#include <color_fragment>
     float w=sin(stream.x*3.+sin(stream.y*3.+clock)+clock*.8);
     float b=cos(stream.y*10.+w*2.+clock*3.)+sin(stream.x*5.+clock+w*2.);
-    diffuseColor.rgb*=.94+.1*b+.082*w;
+    vec2 p=stream*vec2(2.7,4.9);
+    p+=.37*vec2(sin(p.y*.87+clock),cos(p.x*1.3+clock*.71));
+    float glint=sin(p.x+w)+sin(p.y-w)+sin(p.x+p.y+clock*.81);
+    diffuseColor.rgb*=.91+.093*b+.11*w;
+    diffuseColor.rgb+=vec3(.23,.28,.21)*(1.-smoothstep(.025,.16,abs(glint-.38)))*(.56+.42*w);
+
     diffuseColor.rgb+=smoothstep(1.57,2.,b)*vec3(.61,.49,.34);`,
         );
     };
@@ -243,17 +250,11 @@ export function createView({ scene, assets, models, hero, soft, shade, palette }
     [orchard, m] = zone(),
     [beach, b] = zone(),
     [night, n] = zone();
+  const animateRegions = scenery(zones, paintings);
   const grass = ['#84b74c', '#38865631', '#edcb83'];
   turf(valley, -14, 0, 22, 32, ...grass);
   turf(valley, 14, 0, 22, 32, ...grass);
-  water(valley, 0, 0, 6.12, 34, 0x14babe);
-  for (let i = 0; i < 19; i++) {
-    const x = (i - 9) * 1.44;
-    if (abs(x) < 3.2) continue;
-    v('Canes', x, 0, -6.6 + sin(i), 1.09 + 0.23 * sin(i * 19), i * 5);
-    if (abs(x) > 2.1) v('Canes', x, 0, -3.7 - 0.4 * sin(i * 4), 0.8 + 0.18 * cos(i), i * 0.93);
-    if (i % 2 === 0) v('Grove', x, 0, -9, 1.48, i);
-  }
+  water(valley, 0, 0, 6.12, 34, 0x148f96);
   for (let k of [-1, 1])
     for (let i = 0; i < 21; i++) {
       const z = -9 + i * 0.87;
@@ -261,19 +262,7 @@ export function createView({ scene, assets, models, hero, soft, shade, palette }
       v('Stone' + (i % 3), k * 3, 0.01, z, 0.6 + 0.13 * sin(i), 0);
       if (i % 2 === 1) v('Fern' + (i % 4), k * 3.36, 0, z, 0.73);
     }
-  for (let side of [-1, 1]) {
-    for (let i = 0; i < 4; i++)
-      plant(
-        valley,
-        'bamboo',
-        side * (4.65 + 3.07 * i),
-        -2.83 - 0.68 * sin(6 * i),
-        5.32 + 0.85 * cos(i * 2),
-        0.38 * side,
-      );
-    for (let z of [1.32, 4.32]) plant(valley, 'bamboo', side * 12.24, z, 4.74, side * -0.87);
-  }
-  plant(valley, 'basalt', 0, -12.03, 7.34);
+  for (const side of [-1, 1]) plant(valley, 'bamboo', side * 12.15, 1.64, 4.38, side * -0.66);
   const pipes = [0, 1, 2].map((i) => v('Pipe' + i, pipesX[i], 0, -0.73));
   pipes.forEach((o) => (o.material = palette.clone()));
   const cane = v('VineTree', -5.08, 0, 0.46);
@@ -331,15 +320,7 @@ export function createView({ scene, assets, models, hero, soft, shade, palette }
   const bankLeaf = v('Tuft', -6.43, 0, -0.34, 1.58);
   // Orchard, two mango trees frame the old basket lift.
   plane(orchard, 0, -0.052, 0, 120, 120, surface(0xa5b147));
-  for (let i = -4; i <= 4; i++)
-    oval(orchard, i * 5, -0.1, -12 + cos(i) * 1.5, 6, 3 + 1.42 * sin(i), 5, 0x588444);
-  for (let side of [-1, 1]) plant(orchard, 'mango', side * 14.2, -0.31, 6.1, side * 0.4);
   turf(orchard, 0, 0, 32, 22, '#b7bc48', '#99802136', '#ffcd75');
-  for (let i = 0; i < 6; i++) plant(orchard, 'mango', i * 5 - 12.35, -7.8 + sin(i), 6.36, i * 0.51);
-  plant(orchard, 'mango', -0.51, -2.74, 6.77);
-  plant(orchard, 'mango', -9.94, -2.71, 5.89, 0.43);
-  plant(orchard, 'mango', 9, -3, 5.21, -0.5);
-  for (let i = 0; i < 4; i++) m('Mango', 1.86 * i - 2.79, 3.66 + 0.15 * sin(2 * i), -0.25, 0.86);
   const pip = friend(orchard, 2, -7.56, 0, 1.44, 1.08, 1.06),
     kiki = friend(orchard, 3, 4.48, 2.2, -1.3, 1.09, -0.71);
   const basket = m('Basket', 3.52, 0.105, -0.89, 1.03);
@@ -402,34 +383,24 @@ export function createView({ scene, assets, models, hero, soft, shade, palette }
   let pushes = 0;
   // Lagoon. Looking out to sea from the dunes.
   turf(beach, 0, 5.75, 40, 16, '#f3d69e', '#b692603b', null);
-  water(beach, 0, -20, 94, 36, 0x2bcfd0);
+  water(beach, 0, -20, 94, 36, 0x19bfc9);
+  const foam = [];
   for (let i = 0; i < 65; i++)
-    oval(
-      beach,
-      (i - 32) * 0.51,
-      0.002,
-      -2.26 + 0.08 * cos(i),
-      0.61,
-      0.038,
-      0.2 + 0.119 * sin(i * 4),
-      i % 2 ? 0xf7fff9 : 0xbffff0,
-      true,
+    foam.push(
+      oval(
+        beach,
+        (i - 32) * 0.51,
+        0.002,
+        -2.26 + 0.08 * cos(i),
+        0.61,
+        0.038,
+        0.2 + 0.119 * sin(i * 4),
+        i % 2 ? 0xf7fff9 : 0xbffff0,
+        true,
+      ),
     );
   for (let x of [-10.74, 9.74]) plant(beach, 'palm', x, -1.71, 6.76, (0.23 * x) / 10);
   plant(beach, 'palm', -3.54, -3.16, 4.73, -0.52);
-  plant(beach, 'basalt', 1.4, -15, 4.91, 0.23, -1.81);
-  plant(beach, 'basalt', -11.5, -14, 5.76, -0.44, -2.75);
-  for (let i = 0; i < 14; i++)
-    oval(
-      beach,
-      7 * cos(i * 8) + 12 * sin(i),
-      -0.19,
-      -21 + i * 0.16,
-      3.5,
-      0.87 + 1.68 * sin(i) ** 2,
-      1.95,
-      0x338e88,
-    );
   b('Jetty', 4.6, 0, -6.57);
   let crawl = 0;
   const hatchlings = [0, 1, 2].map((i) => friend(beach, 4, -8.48 + i * 0.72, 0.03, 3.82, 0.71, 2.76));
@@ -450,11 +421,8 @@ export function createView({ scene, assets, models, hero, soft, shade, palette }
   turf(night, 0, 0, 36, 26, '#514871', '#9093ce28', '#9386ab');
   for (let i = 0; i < 21; i++) {
     const x = (i - 10) * 1.51;
-    oval(night, x, 0.24, -7 + sin(i), 2.56, 3.84 + 3.41 * sin(i * 27) ** 2, 2.84, 0x403964);
     n('Crystal', x, 0, -3 + sin(i), 0.64 + 0.57 * sin(i * 0.86) ** 2, i);
   }
-  for (let i = 0; i < 5; i++)
-    plant(night, 'basalt', -12.5 + i * 6.22, -7.13, 6.28 + 1.05 * cos(i * 6), 0.4 * sin(i));
   for (let x of [-10.66, 9.94]) plant(night, 'basalt', x, -2.17, 3.65, 0.33);
   n('Cave', -5.62, 0.01, -4.02, 1.04);
   oval(night, -5.62, 1.42, -4.07, 3.12, 3.2, 0.95, 0x241e48, true);
@@ -717,9 +685,10 @@ export function createView({ scene, assets, models, hero, soft, shade, palette }
       if (parent.visible && (parent !== rewards || inPlay)) mix.update(dt);
     if (!away) return;
     clock.value = t;
+    animateRegions(j, t, cam);
     world.background.set([0, 0, 0xacdfcf, 0xffdfac, 0x81d6f1, 0x231949][j]);
     world.fog.color.copy(world.background);
-    world.fog.density = j === 4 ? 0.025 : j === 3 ? 0.027 : 0.038;
+    world.fog.density = j === 4 ? 0.014 : j === 3 ? 0.019 : 0.023;
     sun.color.set(j === 5 ? 0x989dff : j === 3 ? 0xffcf88 : 0xffebbd);
     sky.color.set(j === 5 ? 0xb3baff : 0xfff2df);
     sky.groundColor.set(j === 5 ? 0xb997e4 : 0xffe3c1);
@@ -797,6 +766,10 @@ export function createView({ scene, assets, models, hero, soft, shade, palette }
       clues.forEach((o, i) => (o.visible = i >= S.clues));
     }
     if (j === 4) {
+      foam.forEach((o, i) => {
+        o.position.z = -2.27 + 0.11 * cos(i * 0.68 + t * 1.34) + 0.055 * sin(i * 2.33 + t);
+        o.scale.z = 0.12 + 0.08 * (1 + cos(i * 0.34 + 2 * t));
+      });
       ramp.rotation.y = S.path[0] ? 0 : PI / 2;
       stone.position.x = S.path[1] ? -4.12 : -5.36;
       crawl = entering ? S.turtle : min(S.turtle, crawl + dt * 1.36);

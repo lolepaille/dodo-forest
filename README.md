@@ -16,7 +16,7 @@ For offline switching, save [Tiko’s adventure](https://github.com/lolepaille/d
 
 [Download the single-file game](https://github.com/lolepaille/dodo-forest/raw/refs/heads/main/docs/index.html) and open it in a browser with WebGL 2. The game runs offline and includes the models, paintings, music and recorded dialogue.
 
-Choose **Begin the story** for all seven chapters. **Explore the island** starts at the map with a separate save. Try Bamboo Valley first. Meet one of twelve friends, turn the model around and answer a question to grow a flower beside the nest.
+Choose **Begin the story** for all seven chapters. **Explore the island** starts at the map with a separate save. Cross the bridge in Bamboo Valley, catch fruit in Mango Grove and follow the hatchlings to Coral Lagoon. Bring all three sounds to Moonlight Mountain, then return to the glowing Singing Tree to conduct the evening concert. Meet one of twelve friends, turn the model around and answer a question to grow a flower beside the nest.
 
 | Action | Keyboard |
 | --- | --- |
@@ -51,6 +51,7 @@ cd chapter-01
 node checks/route.cjs
 node checks/storybook.cjs
 node checks/island.cjs
+node checks/regions.cjs
 node checks/placement.cjs
 node checks/pickups.cjs
 node checks/dives.cjs

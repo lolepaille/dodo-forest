@@ -1313,6 +1313,17 @@ function film(dt) {
     else afterSpeech();
   }
 }
+function atConcert() {
+  return (
+    step === 16 &&
+    island.S.zone === 0 &&
+    (island.S.final === 2 ||
+      island.S.final === 3 ||
+      island.a.reprise ||
+      island.a.shot === 'bedtime' ||
+      island.a.mode === 'solo')
+  );
+}
 function camera(dt) {
   if (island.away) {
     d.root.visible = shade.visible = true;
@@ -1389,6 +1400,12 @@ function camera(dt) {
       const clearing = 1 - clamp((p.x - 10) / 4, 0, 1);
       cameraGoal.set(a + offset, 5.35 - 1.63 * clearing, b + (6.55 + 0.44 * clearing) * wide);
       aim.set(a + offset, 0.42 + 0.52 * clearing, b - 0.52);
+      if (atConcert()) {
+        const framing = clamp((5.3 - distance(0, 1.65)) / 3, 0, 1);
+        const portrait = (cam.fov - 43) / 25;
+        cameraGoal.lerp(V(0, 2.93 + 1.05 * portrait, 9.18 + 0.61 * portrait), framing);
+        aim.lerp(V(0, 1.76 - 0.44 * portrait, -0.12), framing);
+      }
     }
   }
   const k = shot !== lastShot && !(shot === 'play' && lastShot === 'choose') ? 1 : 1 - Math.exp(-dt * 6);
@@ -1427,8 +1444,9 @@ function updateObjects(dt) {
   if (step >= 10 && !f.pad && byWater(p) && (p.x > 24 ? step >= 13 : step <= 12 || step === 16))
     f.next = p.x < 24 ? [21.45, 2.19] : [26.55, 2.19];
 
+  const showConcert = atConcert();
   const intro = game === 'film' && step === 0,
-    night = intro ? 1 : game === 'play' && step === 0 ? max(0, 1 - elapsed * 0.69) : 0;
+    night = showConcert ? 0.9 : intro ? 1 : game === 'play' && step === 0 ? max(0, 1 - elapsed * 0.69) : 0;
   const broken = intro ? clamp((elapsed - 1.26) * 1.3, 0, 1) : 1;
   patch.visible = step >= 7 || (intro && broken < 1);
   patch.position.set(
@@ -1439,7 +1457,7 @@ function updateObjects(dt) {
   patch.rotation.z = intro ? -4 * broken : 0;
   sun.color.set(0xffe6b8).lerp(new T.Color(0xff9958), night);
   sky.color.set(0xfff2df).lerp(new T.Color(0xa6abed), night);
-  lightForest(night, now);
+  lightForest(night, now, showConcert, island.S.band.length);
   scene.fog.density = 0.025 + 0.002 * clamp((p.x - 11) / 7, 0, 1) + night * 0.01;
   scene.fog.color.set(0xb9e7df).lerp(new T.Color(0xa389ac), night);
   sky.intensity = 1.82 - 0.77 * night;

@@ -1,3 +1,5 @@
+import gala from './regions/Gala.webp';
+import { festival } from './regions.js';
 // Didi's home. All surfaces are in world space so the overhanging roots,
 // low plants and the distant cascade move separately as the camera follows her.
 import * as T from 'three';
@@ -8,7 +10,7 @@ import verge from './forest/Verge.webp';
 
 const loader = new T.TextureLoader();
 export const forestReady = Promise.all(
-  [home, jungle, verge].map(async (src) => {
+  [home, jungle, verge, gala].map(async (src) => {
     const map = await loader.loadAsync(src);
     map.colorSpace = T.SRGBColorSpace;
     map.anisotropy = 4;
@@ -32,7 +34,8 @@ export function relief(nx, ny, point, rect = [0, 0, 1, 1]) {
 }
 
 export function plantForest(scene, materials, blob) {
-  const [bark, forest, leaves] = materials;
+  const [bark, forest, leaves, evening] = materials;
+  const firelights = festival(scene);
   const add = (name, g, m) => {
     const o = new T.Mesh(g, m);
     o.name = name;
@@ -61,18 +64,21 @@ export function plantForest(scene, materials, blob) {
     ),
     forest,
   );
-  const trunk = relief(78, 48, (u, v) => {
-    const x = (u - 0.5) * 9.26;
-    const y = v * 6.2 - 0.23;
-    const roots = mound((abs(x) - 1.84) / 0.61) * mound(y / 1.88);
-    const canopy = Math.max(0, v - 0.36);
-    return [
-      x * (1 + canopy * 0.63) + 0.01,
-      y + canopy * 3.81,
-      -3.88 + roots * 0.94 + 0.48 * mound(y / 0.84) - 0.84 * canopy,
-    ];
-  });
-  add('SingingTree', trunk, bark);
+  const makeTrunk = (height) =>
+    relief(78, 48, (u, v) => {
+      const x = (u - 0.5) * 9.26;
+      const y = v * 6.2 - 0.23;
+      const roots = mound((abs(x) - 1.84) / 0.61) * mound(y / 1.88);
+      const canopy = Math.max(0, v - 0.36);
+      return [
+        x * (1 + canopy * 0.63) + 0.01,
+        y + canopy * 3.81 + Math.max(0, v - 0.91) * height,
+        -3.88 + roots * 0.94 + 0.48 * mound(y / 0.84) - 0.84 * canopy,
+      ];
+    });
+  const trunk = makeTrunk(0),
+    canopy = makeTrunk(37);
+  const tree = add('SingingTree', trunk, bark);
   blob(0, -3.18, 10.6, 3.85, 0.84);
   for (const x of [-1.86, 1.86]) blob(x, -2.54, 2.93, 1.63, 0.76);
 
@@ -181,11 +187,18 @@ export function plantForest(scene, materials, blob) {
     `,
       );
   };
-  return (night, time) => {
+  return (night, time, showConcert, band) => {
+    tree.material = showConcert ? evening : bark;
+    tree.geometry = showConcert ? canopy : trunk;
+    firelights(showConcert, time, band);
     clock.value = time;
     bark.color.copy(day).lerp(rain, night);
     leaves.color.copy(bark.color);
     forest.color.copy(haze).lerp(rain, night);
+    if (showConcert) {
+      forest.color.set(0x535399);
+      leaves.color.set(0x9481c8);
+    }
   };
 }
 

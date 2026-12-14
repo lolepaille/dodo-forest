@@ -1317,8 +1317,17 @@ export function adventure(api) {
       const x = special ? 0 : clamp(p.x, -8.74, 8.74);
       const center = a.shot === 'shadow' ? -5.64 : x;
       const range = cam.aspect < 0.8 ? 1.18 : 1;
-      eye.set(center, ride ? 7.8 : 5.08, (ride ? 11.55 : catching ? 10.43 : p.z + 7.37) * range);
-      aim.set(center, menu ? 1.13 : 0.61, ride ? 2.24 : catching ? 0.75 : p.z - 1.18);
+      const portrait = (cam.fov - 43) / 25;
+      eye.set(
+        center,
+        ride ? 7.8 : catching ? 5.08 : 3.62 + portrait * 0.39,
+        special ? (ride ? 11.55 : 10.43) * range : (p.z + 7.37) * (1 + 0.08 * portrait),
+      );
+      aim.set(
+        center,
+        menu ? 1.13 : special ? 0.61 : (j === 5 ? 1.12 : 0.95) - 0.14 * portrait,
+        ride ? 2.24 : catching ? 0.75 : p.z - 1.18,
+      );
       // Include the entire bent cane even if Didi approached from behind the pipes.
       if (j === 2 && a.climbing) {
         eye.set(-4.91, 4.11, 9.28 * range);
