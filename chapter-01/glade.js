@@ -1,3 +1,4 @@
+import { forestReady, plantForest, paintFloor, fibres } from './forest.js';
 import { dialogue, lettering, icon } from './storybook/labels.js';
 import { animals, companion } from './wildlife.js';
 import { islandReady, bridgeHeight } from './islandView.js';
@@ -194,6 +195,7 @@ function ground() {
     }
     for (let i = 0; i < 1700; i++)
       dab(r(11, 33), r(-2, 4), r(0.03, 0.19), r(0.02, 0.07), pick(['#90440e2b', '#faffd85a']));
+    paintFloor(c);
     seed = seedBefore;
   });
   map.anisotropy = 8;
@@ -221,8 +223,8 @@ function carry(obj, x, y, z) {
   }
   obj.position.add(gripOffset.set(x, y, z).applyQuaternion(obj.quaternion));
 }
-let animateFalls;
-function scenery(assets, pickups) {
+let animateFalls, lightForest;
+function scenery(assets, pickups, forest) {
   kitScene.traverse((o) => {
     if (o.isMesh) {
       o.castShadow = o.receiveShadow = true;
@@ -251,9 +253,10 @@ function scenery(assets, pickups) {
     m.scale.set(6, 4.9 + sin(i * 2.54) * 2.8, 5);
     scene.add(m);
   }
-  make('SingingTree', 0, -5.3);
-  make('Nest', 0, -1.78);
+  lightForest = plantForest(scene, forest, blob);
+  fibres(make('Nest', 0, -1.78));
   patch = make('Patch', 0, -1.78);
+  fibres(patch);
   blob(0, -1.78, 3.6, 2.6, 0.7);
   chicks = family(scene);
   flowers = [0, 1].map((i) => make('Bloom' + i, 0, -0.72, 1.07, 0, 0.49));
@@ -274,7 +277,7 @@ function scenery(assets, pickups) {
     new T.MeshLambertMaterial({ color: 0x81902d }),
   );
   tree.add(stalk);
-  make('Log', -4.25, 1.5);
+  fibres(make('Log', -4.25, 1.5), true);
   blob(-4.25, 1.5, 1.4, 5);
   fruit = make('Fruit', -7.75, -0.15, 1.32, -0.27, 1.26);
   toto = meetToto(scene);
@@ -287,61 +290,20 @@ function scenery(assets, pickups) {
   reed = make('Reeds', 8, -0.01, 1.18);
   feather = make('Feather', 0, -1);
   secret = make('Bloom0', -10, 3, 0.95, 0, 0.46);
-  // Frame the edges, keeping all three interactive spaces clear.
-  for (let i = 0; i < 26; i++)
-    make(i % 3 ? 'Grove' : 'Palm', r(-25, 25), r(-18, -9), r(1, 2.5), r(0, 6)).castShadow = false;
-  for (let x = -18; x < 18; x += r(1.3, 2.8)) {
-    if (abs(x) > 3.6) make(rand() < 0.6 ? 'Palm' : 'Grove', x, r(-7, -4.3), r(0.74, 1.36), r(0, 6));
-  }
-  for (const [x, z, s] of [
-    [-5.1, -2.7, 0.95],
-    [4, -2.9, 1.3],
-    [-11.3, -1.5, 1.4],
-    [11.8, -0.7, 1.3],
-    [14, -1.7, 1.1],
-    [-13.6, 4, 0.92],
-  ])
-    make('Palm', x, z, s, r(0, 6));
-  for (let i = 0; i < 155; i++) {
-    let x = r(-15, 15),
-      z = r(-5.2, -3.02);
-    if (i < 48) {
-      x = pick([1, -1]) * r(11.85, 14);
-      z = r(-3, 9);
-    }
-    if (i >= 48 && i < 90) {
-      x = r(-14, 14);
-      z = r(5.83, 7.15);
-    }
-    if (i >= 90 && i < 120) {
-      z = r(-2.8, -1);
-      if (abs(x) < 2.38 || abs(x - 8) < 1.9 || abs(x + 8) < 1.2) continue;
-    }
-    if (x > 11.2 && z > 0.02 && z < 5.6) continue;
-    const s = z > 5.5 ? r(0.45, 0.91) : r(0.79, 1.58);
-    make(rand() < 0.23 ? 'Stone' + pick([0, 1, 2]) : 'Fern' + pick([0, 1, 2, 3, 3]), x, z, s, r(-0.68, 0.68));
-  }
+  // Tufts sit below the painted planting beds. Keep the passage to the falls clear.
   for (let i = 0; i < 170; i++) {
     let x = r(-12, 12),
       z = r(-3, 7);
     if (abs(z - 1.6 - 0.59 * sin(x * 0.73)) < 1.6 || (abs(x) < 1.8 && z < 3.6)) continue;
     make('Tuft', x, z, r(0.39, 1.16), r(0, 6));
   }
-  for (let x = 15; x < 38; x += 1.45) {
-    make('Grove', x, -10, r(1.2, 2.1), r(0, 6));
-    if (x < 21 || x > 26) make('Palm', x, -5.3, r(0.85, 1.5), r(0, 6));
-    if (x < 18.6 || x > 33) make('Fern' + pick([0, 1, 2, 3]), x, -1.3, 1.6, r(-0.6, 0.6));
+  // Keep a few 3D blades between the path and the painted banks.
+  seed = 2181278193;
+  for (let i = 0; i < 72; i++) {
+    const x = r(13, 34);
+    if (x > 18.3 && x < 29.22) continue;
+    make('Tuft', x, i % 2 ? r(4.83, 5.78) : r(-0.72, 0.2), r(0.54, 1.14), r(0, 6));
   }
-  for (let i = 0; i < 92; i++) {
-    const x = r(13, 35),
-      z = i < 42 ? r(6.3, 8) : r(-3.1, -2.23);
-    if (z < 0 && x > 21.3 && x < 26.8) continue;
-    make('Fern' + pick([0, 1, 2, 3, 3]), x, z, r(0.53, 1.16), r(-0.7, 0.7));
-    make('Tuft', x, z * 0.84, r(0.6, 1.4));
-  }
-  for (let i = 0; i < 12; i++) make(i % 4 ? 'Fern1' : 'Palm', 34, r(-3, 6), r(1, 1.65));
-  make('Palm', 17.2, -1.9, 1.16);
-  make('Palm', 27.41, -3.25, 1.18);
   animateFalls = buildFalls(scene, assets, palette, make, blob, carry, models.Peg);
   // Group repeated plants in instanced draws.
   for (const key of Object.keys(models)) {
@@ -1091,6 +1053,7 @@ addEventListener('keydown', (e) => {
       return;
     }
   }
+  if (game === 'title' && e.target === $('otherStory')) return;
   if (game === 'title' && e.target === $('islandVisit') && ['Space', 'Enter'].includes(e.code)) return;
   if (
     ['Enter', 'Space'].includes(e.code) &&
@@ -1421,9 +1384,11 @@ function camera(dt) {
         a = 8;
         b = 1.86;
       }
-      const offset = step === 0 || step === 3 ? clamp((goal()[0] - a) * 0.17, -1, 1) : 0;
-      cameraGoal.set(a + offset, 5.35, b + 6.55 * wide);
-      aim.set(a + offset, 0.42, b - 0.52);
+      const offset =
+        step === 0 || step === 3 ? clamp((goal()[0] - a) * 0.17, -1, 1) * min(1, cam.aspect ** 2) : 0;
+      const clearing = 1 - clamp((p.x - 10) / 4, 0, 1);
+      cameraGoal.set(a + offset, 5.35 - 1.63 * clearing, b + (6.55 + 0.44 * clearing) * wide);
+      aim.set(a + offset, 0.42 + 0.52 * clearing, b - 0.52);
     }
   }
   const k = shot !== lastShot && !(shot === 'play' && lastShot === 'choose') ? 1 : 1 - Math.exp(-dt * 6);
@@ -1474,7 +1439,8 @@ function updateObjects(dt) {
   patch.rotation.z = intro ? -4 * broken : 0;
   sun.color.set(0xffe6b8).lerp(new T.Color(0xff9958), night);
   sky.color.set(0xfff2df).lerp(new T.Color(0xa6abed), night);
-  scene.fog.density = 0.043 - 0.016 * clamp((p.x - 11) / 7, 0, 1);
+  lightForest(night, now);
+  scene.fog.density = 0.025 + 0.002 * clamp((p.x - 11) / 7, 0, 1) + night * 0.01;
   scene.fog.color.set(0xb9e7df).lerp(new T.Color(0xa389ac), night);
   sky.intensity = 1.82 - 0.77 * night;
   sun.intensity = 2.08 - 0.85 * night;
@@ -1558,7 +1524,7 @@ function updateObjects(dt) {
     o.scale.set(1 - 0.08 * spring, 1 + 0.28 * spring, 1 - 0.08 * spring);
     o.material.emissive.setHex([0xff523a, 0xffca28, 0x329aff][i]).multiplyScalar(t * 1.6);
   });
-  feather.visible = step === 8 || step === 9 || step >= 14;
+  feather.visible = step === 8 || (step === 9 && distance(18.96, 0.16) >= 2.55) || step >= 14;
   if (step >= 9) {
     const pos =
       step === 9
@@ -1753,9 +1719,9 @@ if (QA)
     act,
     hop,
   };
-Promise.all([load, chickReady, totoReady, fallsReady, islandReady, pickupsReady])
+Promise.all([load, chickReady, totoReady, fallsReady, islandReady, pickupsReady, forestReady])
   .then((assets) => {
-    scenery(assets[3], assets[5]);
+    scenery(assets[3], assets[5], assets[6]);
     island = adventure({
       scene,
       cam,

@@ -137,15 +137,12 @@ export function createView({ scene, assets, models, hero, soft, shade, palette }
   }
   // The shared trail frames each of the two original locations as well.
   for (const [x, z] of [
-    [-10.31, -3.81],
-    [4.07, -4.85],
-    [15.84, -3.22],
-    [33.93, -2.39],
+    [-13.12, -4.68],
+    [12.12, -4.56],
   ])
     plant(scene, 'bamboo', x, z, 4.23, 0.32);
-  plant(scene, 'basalt', 20.6, -6.24, 5.75, 0.16);
-  plant(scene, 'basalt', 27.79, -7.26, 5.86, -0.62);
-  plant(scene, 'palm', -7.1, -5.93, 6.99, 0.42);
+
+  plant(scene, 'palm', -11.89, -5.25, 5.36, 0.42);
   const actors = [];
   function friend(parent, index, x, y, z, size, yaw = 0) {
     const data = castData[index],

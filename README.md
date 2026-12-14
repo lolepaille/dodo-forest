@@ -1,4 +1,4 @@
-# Dodo Forest · The Secret of the Singing Tree
+# Dodo Forest
 
 **[Play Dodo Forest in your browser](https://lolepaille.github.io/dodo-forest/)**
 
@@ -6,7 +6,13 @@ One evening the forest goes quiet. Help Didi mend her nest, follow a blue feathe
 
 ![Didi and Ziggy beside the wooden bridge in Bamboo Valley](images/bamboo-valley.jpg)
 
-## Play
+## Tiko and the Flying Dodo
+
+Choose **Play as Tiko** on the forest cover, or [start in the village](https://lolepaille.github.io/dodo-forest/tiko.html). Build a flying cart, race through [Port Louis Market](https://lolepaille.github.io/dodo-forest/tiko.html#market) and sail through [The Harbour Lights](https://lolepaille.github.io/dodo-forest/tiko.html#harbour). Choose **Play as Didi** on Tiko’s cover to return to the forest. The stories save progress separately.
+
+For offline switching, save [Tiko’s adventure](https://github.com/lolepaille/dodo-forest/raw/refs/heads/main/docs/tiko.html) as `tiko.html` alongside Didi’s `index.html`. Each file also plays independently.
+
+## Didi and the Secret of the Singing Tree
 
 [Download the single-file game](https://github.com/lolepaille/dodo-forest/raw/refs/heads/main/docs/index.html) and open it in a browser with WebGL 2. The game runs offline and includes the models, paintings, music and recorded dialogue.
 
@@ -25,7 +31,7 @@ Touch and gamepad controls are also supported. Each browser saves progress local
 
 ## Build
 
-The playable version is in `docs/index.html`. To rebuild it from the source and embedded assets, install Node.js and run these commands from the repository root.
+The two adventures are in `docs/index.html` and `docs/tiko.html`. To rebuild them from the source and embedded assets, install Node.js and run these commands from the repository root.
 
 ```sh
 npm ci
@@ -50,6 +56,7 @@ node checks/pickups.cjs
 node checks/dives.cjs
 node checks/revisits.cjs
 node checks/release.cjs
+node checks/covers.cjs
 node checks/gamepad.cjs
 node checks/wildlife.cjs
 ```

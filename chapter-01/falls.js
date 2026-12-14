@@ -1,3 +1,4 @@
+import { drawGorge, gorgeReady, detail } from './gorge.js';
 import * as T from 'three';
 import { padY } from './crossing.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -7,7 +8,7 @@ import wing from '../blender/island/rigs/Dragonfly.glb';
 
 const load = (data) =>
   new GLTFLoader().parseAsync(data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength), '');
-export const fallsReady = Promise.all([landscape, frog, wing].map(load));
+export const fallsReady = Promise.all([...[landscape, frog, wing].map(load), gorgeReady]);
 const { sin, cos, PI, min, max } = Math;
 const V = (...a) => new T.Vector3(...a);
 const time = { value: 0 },
@@ -80,7 +81,7 @@ function frogMotion(pivot, landing) {
   };
 }
 
-function water(falling) {
+function water() {
   const mat = new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide });
   mat.onBeforeCompile = (s) => {
     s.uniforms.clock = time;
@@ -93,24 +94,29 @@ function water(falling) {
       s.fragmentShader.replace(
         '#include <color_fragment>',
         '#include <color_fragment>\n' +
-          (falling
-            ? `float thread=sin(spot.x*45.+sin(spot.y*3.+clock*6.));
-      float line=sin(spot.y*5.+clock*16.+spot.x*3.+2.*thread);
-      diffuseColor.rgb+=vec3(.28,.21,.12)*smoothstep(.46,1.,line)+.11*thread;`
-            : `vec2 uv=spot.xz;
+          `vec2 uv=spot.xz;
       float curl=sin(uv.x*4.5+clock+sin(uv.y*2.5-clock));
-      float gleam=sin(uv.y*13.+clock*1.8+curl*2.)+cos(uv.x*5.6-clock+uv.y*5.);
+      vec2 whorl=uv*3.86+.61*vec2(cos(uv.y*4.+clock),sin(uv.x*3.3-clock*.62));
+      float rip=sin(whorl.x+whorl.y+.61*clock)+.74*cos(2.*whorl.y-clock*.85+curl);
+      float line=sin(whorl.y+sin(whorl.x*2.51+clock)+.63*clock)+.82*sin(whorl.x*2.1-.8*clock);
+      float sun=1.-smoothstep(.01,.24,abs(line+rip*.54));
+      float flecks=sin(12.*uv.x+curl)*sin(uv.y*25.+line*2.+clock*1.7);
       float echo=sin(length(uv+vec2(0.,3.18))*11.-clock*5.+curl);
-      diffuseColor.rgb*=.94+.07*curl+.05*gleam;
-      diffuseColor.rgb+=smoothstep(1.68,2.,gleam)*vec3(.4,.36,.23)+smoothstep(.93,1.,echo)*.13*flow;
-      diffuseColor.rgb=mix(diffuseColor.rgb*vec3(.75,.81,.84),diffuseColor.rgb,flow);`),
+      float foam=1.-smoothstep(.44,1.,length((uv+vec2(0.,3.18))*vec2(.34,.86))+.047*rip);
+      float spray=smoothstep(.33,.91,rip*.47+echo*.48+.42);
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.56,.94,1.),foam*flow*(.23+.66*spray));
+      diffuseColor.rgb*=.73+vec3(.021,.025,.031)*sin(uv.y*17.+rip*5.)+.091*rip+.069*line;
+      diffuseColor.rgb+=vec3(.16,.24,.12)*sun*.18;
+      diffuseColor.rgb+=smoothstep(.905,.998,flecks)*vec3(.63,.6,.35)+smoothstep(.95,1.,echo)*.092*flow;
+      diffuseColor.rgb=mix(diffuseColor.rgb*vec3(.73,.79,.86),diffuseColor.rgb,flow);`,
       );
   };
-  mat.customProgramCacheKey = () => (falling ? 'falls' : 'pool');
+  mat.customProgramCacheKey = () => 'pool';
   return mat;
 }
 export function buildFalls(scene, assets, palette, make, blob, carry, twig) {
-  const [kit, ...friends] = assets;
+  const [kit, frogRig, flyRig, paintings] = assets;
+  const friends = [frogRig, flyRig];
   const env = kit.scene,
     get = (n) => env.getObjectByName(n);
   scene.add(env);
@@ -122,23 +128,16 @@ export function buildFalls(scene, assets, palette, make, blob, carry, twig) {
   });
   const pool = get('Spring'),
     wheel = get('Mill'),
-    peg = get('Peg'),
-    foam = get('Foam');
+    peg = get('Peg');
   peg.geometry = twig.geometry;
-  pool.material = water(false);
+  pool.material = water();
   pool.castShadow = false;
-  const curtains = [get('Curtain0'), get('Curtain1')],
-    sheet = water(true);
-  const lower = foam.clone();
-  scene.add(lower);
-  lower.position.set(24, 2.49, -4.29);
-  for (const c of curtains) {
-    c.material = sheet;
-    c.castShadow = false;
-  }
+  const { tiers: curtains, mist } = drawGorge(scene, env, paintings, blob, time);
   const elbows = [get('Elbow0'), get('Elbow1')];
   const pads = [0, 1, 2, 3].map((i) => get('Pad' + i));
-  for (const o of [...elbows, ...pads]) o.material = palette.clone();
+  for (const o of [...elbows, wheel, get('Sluice')]) detail(o, 'wood');
+  for (const pad of pads) detail(pad, 'leaf');
+  detail(get('PoolStones'), 'stone');
   for (const [x, z, s] of [
     [20.2, 3.36, 0.64],
     [26.9, 0.06, 0.94],
@@ -211,10 +210,7 @@ export function buildFalls(scene, assets, palette, make, blob, carry, twig) {
     for (let i = 1; i < path.length; i++)
       curve.add(new T.LineCurve3(V(...path[i - 1], -1.35), V(...path[i], -1.35)));
     const pipe = new T.Mesh(new T.TubeGeometry(curve, 30, 0.048, 8, false), lit);
-    const bead = new T.Mesh(
-      new T.SphereGeometry(0.093, 10, 8),
-      new T.MeshBasicMaterial({ color: 0xffffff }),
-    );
+    const bead = new T.Mesh(new T.SphereGeometry(0.093, 10, 8), new T.MeshBasicMaterial({ color: 0xffffff }));
     pipe.visible = bead.visible = false;
     scene.add(pipe, bead);
     return { curve, pipe, bead };
@@ -254,7 +250,7 @@ export function buildFalls(scene, assets, palette, make, blob, carry, twig) {
     for (const { pivot } of actors) pivot.visible = p.x > 7;
     if (!env.visible) {
       for (const { pipe, bead } of jets) pipe.visible = bead.visible = false;
-      lower.visible = spray.visible = ring.visible = ripple.visible = landing.visible = false;
+      spray.visible = ring.visible = ripple.visible = landing.visible = false;
       return;
     }
     for (const { m } of actors) m.update(dt);
@@ -282,10 +278,7 @@ export function buildFalls(scene, assets, palette, make, blob, carry, twig) {
       o.scale.x = min(1, max(0.001, (k - i * 0.33) * 2));
       o.position.x = 24;
     });
-    foam.visible = k > 0.48;
-    lower.visible = k > 0.15;
-    foam.scale.set(1.28, 0.91 + 0.32 * sin(t * 7), 1.14);
-    lower.scale.y = 0.78 + 0.22 * cos(t * 8);
+    mist(k, t);
     const endX = f.big ? 24.9 : 22.38;
     const age = t - f.dive;
     const splash = age - splashAt;

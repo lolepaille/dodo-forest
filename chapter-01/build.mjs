@@ -20,7 +20,7 @@ const result = await build({
   format: 'iife',
   target: 'chrome110',
   minify: true,
-  loader: { '.glb': 'binary', '.png': 'dataurl' },
+  loader: { '.glb': 'binary', '.png': 'dataurl', '.webp': 'dataurl' },
   define: { LINES: JSON.stringify(lines), QA: String(process.argv.includes('--qa')) },
 });
 mkdirSync('../docs',{recursive:true});

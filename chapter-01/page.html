@@ -730,6 +730,25 @@
       }
     }
     /*STORYBOOK*/
+
+#otherStory {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: .8em 1.8em;
+  font: 760 clamp(14px, 2.12vmin, 22px)/1.15 Forest, Georgia, serif;
+  text-decoration: none;
+  text-shadow: 0 1px 3px #4a2412;
+  color: #fff7dc;
+  background: var(--bark);
+  filter: drop-shadow(0 3px 2px #43230759);
+  pointer-events: auto;
+  white-space: nowrap;
+}
+#otherStory:hover { filter: brightness(1.12); }
+#otherStory:focus-visible { outline: 3px solid white; border-radius: 2em; }
+#title #otherStory { margin-top: .4em; }
   </style>
   <canvas id="world"></canvas>
   <div id="shade"></div>
@@ -739,6 +758,7 @@
     </button>
     <div class="wordmark" role="img" aria-label="Dodo Forest"></div>
     <h1>The Secret of the Singing Tree</h1>
+    <a id="otherStory" href="tiko.html">Play as Tiko →</a>
     <button id="start" disabled>Growing the forest…</button>
     <button id="islandVisit" disabled>Explore the island</button>
     <button id="visit" disabled>Visit Whispering Falls</button>
