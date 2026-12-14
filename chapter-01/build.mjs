@@ -23,9 +23,9 @@ const result = await build({
   loader: { '.glb': 'binary', '.png': 'dataurl', '.webp': 'dataurl' },
   define: { LINES: JSON.stringify(lines), QA: String(process.argv.includes('--qa')) },
 });
-mkdirSync('../docs',{recursive:true});
+mkdirSync('../offline',{recursive:true});
 writeFileSync(
-  process.argv.includes('--qa') ? 'test.html' : '../docs/index.html',
+  process.argv.includes('--qa') ? 'test.html' : '../offline/index.html',
   readFileSync('page.html', 'utf8').replace('/*STORYBOOK*/', printStyles).replace('/*GAME*/', () =>
     result.outputFiles[0].text.replace(/<\/script/gi, '<\\/script'),
   ),

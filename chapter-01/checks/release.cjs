@@ -43,7 +43,7 @@ const { chromium } = require('playwright-core'),
       await page.reload();
     };
     const legacy = { step: 9, theme: 1, seq: 1, hiddenFound: true };
-    await page.goto(pathToFileURL(process.cwd() + '/../docs/index.html').href);
+    await page.goto(pathToFileURL(process.cwd() + '/../offline/index.html').href);
     await page.waitForSelector('#start:enabled');
     assert.equal(await run(() => typeof window.debugGlade), 'undefined');
     await shot('phone-title');

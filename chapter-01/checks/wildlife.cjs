@@ -64,7 +64,7 @@ const { chromium } = require('playwright-core'),
       window.testPad = { buttons: Array.from({ length: 17 }, () => ({ pressed: false })), axes: [0, 0] };
       Object.defineProperty(navigator, 'getGamepads', { value: () => [testPad] });
     });
-    await page.goto(pathToFileURL(process.cwd() + '/../docs/index.html').href);
+    await page.goto(pathToFileURL(process.cwd() + '/../offline/index.html').href);
     await page.waitForSelector('#start:enabled');
     await tap('browse');
     await ready(0);

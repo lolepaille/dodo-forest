@@ -1,6 +1,6 @@
 import { build } from 'esbuild';
 import { printStyles } from '../chapter-01/storybook/print.mjs';
-import { readFileSync, writeFileSync, renameSync } from 'node:fs';
+import { readFileSync, writeFileSync, renameSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 process.chdir(fileURLToPath(new URL('.', import.meta.url)));
 const result = await build({
@@ -18,7 +18,8 @@ const paint = (n) =>
   readFileSync('../concept/Tiko and the Flying Dodo/' + n + '.png').toString('base64') +
   ')';
 // A reload during a build should always see a complete chapter.
-const target = '../docs/tiko.html';
+mkdirSync('../offline', { recursive: true });
+const target = '../offline/tiko.html';
 const pending = target + '.' + process.pid + '.tmp';
 writeFileSync(
   pending,

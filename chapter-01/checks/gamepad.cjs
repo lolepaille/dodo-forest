@@ -36,7 +36,7 @@ const { chromium } = require('playwright-core'),
       await page.waitForSelector('#start:enabled');
       await button(0);
     };
-    await page.goto(pathToFileURL(process.cwd() + '/../docs/index.html').href);
+    await page.goto(pathToFileURL(process.cwd() + '/../offline/index.html').href);
     await load({ step: 12, bank: 'east', turns: [2, 1] });
     await page.evaluate(() => (held[12].pressed = true));
     await page.waitForFunction(

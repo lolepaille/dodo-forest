@@ -1,6 +1,8 @@
 # Dodo Forest
 
-**[Play Dodo Forest in your browser](https://lolepaille.github.io/dodo-forest/)**
+**[Play Dodo Forest in your browser](https://dodo-forest-mauritius.web.app/)**
+
+Choose Didi or Tiko on the home screen, explore the [island map](https://dodo-forest-mauritius.web.app/island.html) or open your [discovery passport](https://dodo-forest-mauritius.web.app/island.html#passport). Use **Pause → Choose a story** to switch adventures. Progress is stored in this browser for the site you play on. Saves from GitHub Pages stay on that site and do not transfer automatically.
 
 One evening the forest goes quiet. Help Didi mend her nest, follow a blue feather beyond the clearing and bring the island’s song home to the chicks.
 
@@ -8,13 +10,13 @@ One evening the forest goes quiet. Help Didi mend her nest, follow a blue feathe
 
 ## Tiko and the Flying Dodo
 
-Choose **Play as Tiko** on the forest cover, or [start in the village](https://lolepaille.github.io/dodo-forest/tiko.html). Build a flying cart, race through [Port Louis Market](https://lolepaille.github.io/dodo-forest/tiko.html#market) and sail through [The Harbour Lights](https://lolepaille.github.io/dodo-forest/tiko.html#harbour). Choose **Play as Didi** on Tiko’s cover to return to the forest. The stories save progress separately.
+Choose **Play as Tiko** on the home screen, or [start in the village](https://dodo-forest-mauritius.web.app/tiko.html). Build a flying cart, race through [Port Louis Market](https://dodo-forest-mauritius.web.app/tiko.html#market) and sail through [The Harbour Lights](https://dodo-forest-mauritius.web.app/tiko.html#harbour). The stories save progress separately.
 
-For offline switching, save [Tiko’s adventure](https://github.com/lolepaille/dodo-forest/raw/refs/heads/main/docs/tiko.html) as `tiko.html` alongside Didi’s `index.html`. Each file also plays independently.
+For the earlier offline edition, save [Tiko’s adventure](https://github.com/lolepaille/dodo-forest/raw/refs/heads/main/offline/tiko.html) as `tiko.html` alongside Didi’s `index.html`. Each file also plays independently.
 
 ## Didi and the Secret of the Singing Tree
 
-[Download the single-file game](https://github.com/lolepaille/dodo-forest/raw/refs/heads/main/docs/index.html) and open it in a browser with WebGL 2. The game runs offline and includes the models, paintings, music and recorded dialogue.
+[Download the single-file game](https://github.com/lolepaille/dodo-forest/raw/refs/heads/main/offline/index.html) and open it in a browser with WebGL 2. The game runs offline and includes the models, paintings, music and recorded dialogue.
 
 Choose **Begin the story** for all seven chapters. **Explore the island** starts at the map with a separate save. Cross the bridge in Bamboo Valley, catch fruit in Mango Grove and follow the hatchlings to Coral Lagoon. Bring all three sounds to Moonlight Mountain, then return to the glowing Singing Tree to conduct the evening concert. Meet one of twelve friends, turn the model around and answer a question to grow a flower beside the nest.
 
@@ -31,14 +33,14 @@ Touch and gamepad controls are also supported. Each browser saves progress local
 
 ## Build
 
-The two adventures are in `docs/index.html` and `docs/tiko.html`. To rebuild them from the source and embedded assets, install Node.js and run these commands from the repository root.
+The standalone adventures are in `offline/index.html` and `offline/tiko.html`. To rebuild them from the source and embedded assets, install Node.js and run these commands from the repository root.
 
 ```sh
 npm ci
 npm run build
 ```
 
-Run `npm run serve` with Python 3 installed to test at [localhost](http://127.0.0.1:8080/). The static site needs only the contents of `docs/`.
+Run `npm run serve` with Python 3 installed to test at [localhost](http://127.0.0.1:8080/). This serves the offline edition. GitHub Pages publishes the redirects in `docs/` from `main`. The Firebase app is deployed separately.
 
 ## Test
 

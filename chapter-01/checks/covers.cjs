@@ -2,7 +2,7 @@ const {chromium}=require('playwright-core');
 const assert=require('node:assert/strict');
 const {pathToFileURL}=require('node:url');
 const path=require('node:path');
-const base=process.argv[2]||pathToFileURL(path.resolve(__dirname,'../../docs/index.html')).href;
+const base=process.argv[2]||pathToFileURL(path.resolve(__dirname,'../../offline/index.html')).href;
 (async()=>{
   const b=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']});
   try{
